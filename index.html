@@ -113,6 +113,7 @@ input.ans.bad{border-color:var(--bad);background:var(--bad-soft)}
 .mist{font-size:.92rem;padding:6px 0;border-bottom:1px solid var(--line)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 textarea.ans{font:400 .95rem/1.45 var(--f-body);resize:vertical}
+.rx{margin-top:14px}.rx ul{margin:6px 0 0;padding-left:20px}.rx li{margin:5px 0}.rx.exc{background:var(--bad-soft);border-radius:10px;padding:10px 12px}.mgroup{padding:8px 0;border-bottom:1px solid var(--line)}.mgroup:last-child{border-bottom:0}
 .board tr.me td{background:var(--ink-soft)}
 .board th,.board td.f{white-space:nowrap}
 @media (max-width:420px){.tiles{grid-template-columns:repeat(3,1fr)}.tile{padding:10px}.prompt{font-size:1.2rem}}
@@ -1462,6 +1463,125 @@ cheap|дешёвый
 granddaughter|внучка`]
 ];
 
+/* ====== ДОПОЛНЕНИЯ К ПРАВИЛАМ: примеры, исключения и ловушки, вопросы на исключения ======
+   ex  — примеры «английский — перевод»
+   exc — исключения и частые ошибки
+   qs  — дополнительные вопросы (добавляются в конец, старые номера не меняются) */
+const EXTRA = {
+be:{ex:["I'm from Grozny. — Я из Грозного.","My friend is Italian. — Мой друг итальянец.","Aisha and Petimat are in room 7. — Аиша и Петимат в комнате 7.","It isn't my cat. — Это не мой кот.","We aren't sick. — Мы не больны.","Are they at home? — Они дома?"],
+ exc:["Два человека через and — это «они», значит <b>are</b>: <i>Michael and I are friends.</i>","Имя или один предмет — <b>is</b>: <i>Leo is from Mexico. The lesson is boring.</i>","Отрицание с I — только <b>I'm not</b> (формы <s>I amn't</s> нет).","Возраст — через to be, а не have: <i>It is 20 years old.</i>"],
+ qs:[["Michael and I ___ the best friends.","are","am","is"],["My friends ___ from Kazakhstan.","are","is","am"],["I ___ at home right now. (нет)","am not","amn't","isn't"],["Their memes ___ funny at all. (не)","aren't","isn't","don't"],["Tea ___ cold. (не)","isn't","aren't","don't"]]},
+beq:{ex:["Are you brave? — Yes, I am. / No, I'm not.","Is she your friend? — Yes, she is. / No, she isn't.","Is it Russian food? — Yes, it is.","Are they at home? — No, they aren't.","Am I late? — No, you aren't."],
+ exc:["В кратком «да» сокращать нельзя: <i>Yes, I am</i> (не <s>Yes, I'm</s>), <i>Yes, he is</i> (не <s>Yes, he's</s>).","В кратком «нет» можно: <i>No, he isn't / No, he's not.</i>","Ответ отражает вопрос: you → I, we → you: <i>Are you sad? — Yes, I am.</i>"],
+ qs:[["Are you a manager? — Yes, ___.","I am","I'm","you are"],["Is it safe? — No, ___.","it isn't","it not","isn't it"],["We're brave. → вопрос:","Are we brave?","We are brave?","Is we brave?"],["Is he a bad boy? — Yes, ___.","he is","he's","is he"]]},
+poss:{ex:["This is my pencil. — Это мой карандаш.","Our dog loves to play and we love our dog.","London's famous for its red buses. — Лондон знаменит своими красными автобусами.","Is this your backpack, Jack?","Their house is big. — Их дом большой."],
+ exc:["<b>its</b> (его/её — о предмете) ≠ <b>it's</b> (= it is).","<b>their</b> (их) ≠ <b>there</b> (там) ≠ <b>they're</b> (= they are) — звучат одинаково!","<b>your</b> (твой) ≠ <b>you're</b> (= you are)."],
+ qs:[["London's famous for ___ red buses.","its","it's","their"],["___ house is big, they are so happy!","Their","There","They're"],["___ brother is a boxer, she always talks about him.","Her","His","She"],["Look, Jack, is this ___ backpack?","your","you're","yours"],["Logan's famous for ___ new song.","his","him","its"]]},
+plural:{ex:["one key — two keys","one watch — two watches","one box — three boxes","one city — many cities","one toy — five toys","one child — two children"],
+ exc:["Мужчина/женщина: <b>man → men, woman → women</b>.","<b>child → children, person → people, tooth → teeth, foot → feet, mouse → mice</b>.","На -o часто +es: <i>potato → potatoes, tomato → tomatoes</i>, но <i>photo → photos</i>.","Не бывает мн. числа у неисчисляемых: <i>water, money, information</i> (не <s>informations</s>)."],
+ qs:[["a foot →","feet","foots","feets"],["a mouse →","mice","mouses","mices"],["a tomato →","tomatoes","tomatos","tomato"],["a photo →","photos","photoes","photies"],["a man →","men","mans","mens"],["a match →","matches","matchs","matchies"]]},
+art:{ex:["I have a car and a bicycle. — У меня есть машина и велосипед.","Is there an extra pen in your case?","He met a man. The man is an engineer.","Can you give me the red pen over there?","She works in the shop next to my school."],
+ exc:["Решает <b>звук</b>, а не буква: <i>an hour</i> (h не читается), <i>a university</i> (звук «ю»), <i>an old person</i>.","Без артикля — мн. число в общем смысле: <i>I never borrow books. They are professional doctors.</i>","the — с единственными: <i>the sun, the moon</i>, и с тем, что уже упомянули."],
+ qs:[["It's not comfortable for ___ old person.","an","a","the"],["They are ___ professional doctors.","—","a","an"],["I never borrow ___ books.","—","a","the"],["Would you like ___ cup of tea?","a","an","the"],["Wait ___ hour, please.","an","a","—"],["She studies at ___ university.","a","an","—"]]},
+this:{ex:["This is my phone. — Это мой телефон (у меня в руке).","That car over there is cool! — Вон та машина классная!","These are my group mates. — Это мои одногруппники (рядом).","Those people over there are my teachers. — Те люди вон там — мои учителя."],
+ exc:["После these/those — глагол во мн. ч.: <i>These <b>are</b>…</i> (не <s>These is</s>).","Подсказки: here / now → this, these; there / over there → that, those.","Who's that? — так спрашивают о человеке вдалеке или по телефону."],
+ qs:[["___ are my group mates, and ___ people over there are my teachers.","These … those","This … that","Those … these"],["___ information here is better.","This","These","Those"],["Look there. Who's ___?","that","these","those"],["These books ___ mine.","are","is","am"]]},
+req:{ex:["Can I have a coffee, please? — Можно мне кофе?","Could I have a return ticket to Birmingham? — Можно билет туда и обратно до Бирмингема?","How much is a coffee cake? — It's two euros.","Can I have the bill, please? — Можно счёт?","Excuse me, can I have a towel, please?"],
+ exc:["Не <s>Give me…</s> и не <s>I want…</s> — это грубо. Говорим Can / Could I have…, please?","How much — о цене: <i>How much is it?</i> (не <s>How many is it</s>).","На просьбу можно ответить: <i>Yes, of course. / Here you are.</i>"],
+ qs:[["Вежливо попросить счёт:","Can I have the bill, please?","Give me the bill.","I want bill."],["How much ___ the sandwiches?","are","is","does"],["Ответ на «Can I have a coffee?»","Yes, of course.","Yes, you have.","Yes, I can."]]},
+ps:{ex:["I always read the newspaper before breakfast.","My mother usually cooks light dishes. — Мама обычно готовит лёгкие блюда.","She brushes her teeth before bed.","My brother doesn't cook very often.","Kids in this school eat lunch in the cafeteria."],
+ exc:["he/she/it: <b>go → goes, do → does, watch → watches, wash → washes</b>.","согл. + y → ies: <b>study → studies, fly → flies</b>, но гласн. + y → s: <b>play → plays</b>.","<b>have → has</b> (не <s>haves</s>).","После doesn't — без -s: <i>She doesn't like</i> (не <s>doesn't likes</s>)."],
+ qs:[["She ___ in the school choir.","sings","sing","singes"],["He ___ English every day. (study)","studies","studys","studyes"],["She ___ tennis on Fridays. (play)","plays","plaies","play"],["She ___ a car. (have)","has","haves","have"],["My sister ___ like it. (не)","doesn't","don't","isn't"],["She ___ glasses. (wear)","wears","wear","wearies"]]},
+psq:{ex:["Do you like ice cream? — Yes, I do.","Does Mindy play soccer? — No, she doesn't.","When does he go to sleep?","How many siblings do you have?","What do you do in your free time?"],
+ exc:["Does — только с he / she / it и одним человеком: <i>Does your father read books?</i>","После does глагол без -s: <i>Does he paint</i> (не <s>Does he paints</s>).","С is/are вопрос строится без do: <i>Who is your best friend?</i> (не <s>Who does…</s>)."],
+ qs:[["___ your father read books?","Does","Do","Is"],["___ they swim in the pool?","Do","Does","Are"],["Does he ___ pictures?","paint","paints","painting"],["___ it rain a lot in your city?","Does","Do","Is"],["How much coffee ___ you drink in the morning?","do","does","are"]]},
+gen:{ex:["Agatha's laptop — ноутбук Агаты","His father's car — машина его отца","The boys' goals — цели мальчиков","Children's zone — детская зона","The teachers' room — учительская"],
+ exc:["Мн. число без -s → <b>'s</b>: <i>men's shoes, women's support, children's zone, people's attitude</i>.","Мн. число на -s → только <b>'</b>: <i>boys' goals, students' hostel</i>.","Для неодушевлённых чаще используют <b>of</b>: <i>the cover of the book, the plot of the movie</i>."],
+ qs:[["Поддержка женщин:","women's support","womens' support","women support"],["Хостел студентов (их много):","students' hostel","student's hostel","students's hostel"],["Детская зона:","children's zone","childrens' zone","children zone"],["Компании Муслима и Зураба (у каждого своя):","Muslim's and Zurab's companies","Muslim and Zurab's companies"]]},
+time:{ex:["07:00 — seven o'clock","08:15 — quarter past eight","06:30 — half past six","07:25 — twenty-five past seven","08:45 — quarter to nine","05:50 — ten to six"],
+ exc:["После :30 считаем <b>до следующего</b> часа: 8:40 = twenty <b>to nine</b> (не to eight).","quarter = 15 минут, half = 30: <i>a quarter past</i>, <i>half past</i> (не <s>half to</s>).","Минуты не кратные 5 — со словом minutes: 2:47 = thirteen minutes to three."],
+ qs:[["08:40","twenty to nine","twenty to eight","forty past eight"],["08:45","quarter to nine","quarter past nine","quarter to eight"],["06:30","half past six","half to seven","six half"],["12:15","quarter past twelve","quarter to twelve","fifteen past twelve o'clock"]]},
+freq:{ex:["I always wash my face before sleep.","She often goes for a walk in the morning.","They regularly visit their grandparents.","We hardly ever eat junk food.","Barbara usually goes to the cinema on weekends."],
+ exc:["С to be наречие <b>после</b>: <i>He is never late.</i>","Never уже отрицание — не добавляй not: <i>I never drink soda</i> (не <s>I don't never</s>).","hardly ever = почти никогда (5%), а hard — это «усердно»."],
+ qs:[["Как правильно?","I never drink soda.","I don't never drink soda.","I never don't drink soda."],["Как правильно?","He is never late.","He never is late.","Never he is late."],["She hardly ___ drinks coffee.","ever","never","always"],["once a week —","раз в неделю","каждый день","дважды в неделю"]]},
+prep:{ex:["at 7 AM, at half past seven, at midnight","at night, at the weekend","on Monday, on Fridays, on Friday morning","on the 23rd of July, on my birthday","in May, in 1959, in (the) autumn","in the morning, in the evening"],
+ exc:["<b>at night</b>, но <b>in the morning / evening</b>.","Конкретный день + часть дня → <b>on</b>: <i>on Friday morning</i>, но <i>in the morning</i>.","Перед this / next / last / every предлог не ставим: <i>next Saturday, every day</i>."],
+ qs:[["My birthday is ___ September.","in","on","at"],["I will visit my doctor ___ Friday.","on","in","at"],["Do you want to go shopping ___ Saturday?","on","in","at"],["See you ___ Monday.","on","in","at"],["Let's meet ___ next week.","— (без предлога)","on","in"]]},
+ord:{ex:["1st first · 2nd second · 3rd third","4th fourth · 5th fifth · 8th eighth","9th ninth · 12th twelfth · 15th fifteenth","20th twentieth · 21st twenty-first","the 5th of May — пятое мая"],
+ exc:["Особые: <b>first, second, third, fifth, eighth, ninth, twelfth</b>.","Десятки: y → ie + th: <i>twenty → twentieth, forty → fortieth</i>.","Составные — меняется только последнее: <i>twenty-first, thirty-second</i>."],
+ qs:[["9th","ninth","nineth","nineeth"],["8th","eighth","eightth","eigth"],["15th","fifteenth","fiveteenth","fifteeth"],["40th","fortieth","fortyth","fourtieth"],{t:"5th словами",a:["fifth"]}]},
+sugg:{ex:["Are you free tonight? — Ты свободен сегодня вечером?","How about going to the karaoke? — Как насчёт караоке?","What would you like to do?","What time does it start?","Sounds good! See you there!"],
+ exc:["После How about — <b>-ing</b>: <i>How about meeting at 6?</i> (не <s>How about meet</s>).","Хорошая новость → great / fantastic / wonderful; плохая → a shame / awful / terrible.","That's <b>a</b> shame — с артиклем."],
+ qs:[["How about ___ at 6?","meeting","meet","to meet"],["«I've got a new friend!» —","That's wonderful!","That's awful!","That's a shame!"],["«We never go on holiday.» —","That's awful!","That's great!","Sounds good!"]]},
+ing:{ex:["I like eating ice cream on a hot day.","She loves singing her favourite songs.","They hate cleaning their room.","He enjoys playing basketball.","I hate getting up early."],
+ exc:["Немая -e убирается: <i>make → making, write → writing</i>.","Удвоение: <i>run → running, sit → sitting, get → getting</i>.","ie → y: <i>lie → lying, die → dying</i>.","После enjoy и can't stand — только -ing (не to): <i>enjoy playing</i>."],
+ qs:[["get up + ing","getting up","geting up","getteing up"],["write + ing","writing","writeing","writting"],["run + ing","running","runing","runnning"],["lie + ing","lying","lieing","liing"],["I hate ___ early. (get up)","getting up","to getting up","get up"]]},
+pron:{ex:["I love you. Do you love me?","She talks to Sarah. She sees her every day.","Mary meets Lisa. She walks with her home.","I have a ball. I love it.","They have a cat. Can you feed it?"],
+ exc:["После предлога — тоже форма «кого»: <i>with me, for him, to us</i> (не <s>with I</s>).","Объект для людей во мн. ч. и для вещей во мн. ч. одинаковый: <b>them</b>.","you и it не меняются."],
+ qs:[["She walks with ___ home. (Lisa)","her","she","hers"],["This present is for ___. (мы)","us","we","our"],["Come with ___! (я)","me","I","my"],["I like your shoes. Where did you buy ___?","them","they","it"]]},
+was:{ex:["He was an explorer. — Он был исследователем.","They were the first people from Europe.","Where were you yesterday? — I was at home.","Was Cleopatra a queen? — Yes, she was.","It wasn't easy. — Было непросто."],
+ exc:["you всегда <b>were</b>, даже про одного человека: <i>You were late.</i>","Родиться — <b>was/were born</b>: <i>I was born in 2000</i> (не <s>I born</s>).","С was/were did не нужен: <i>Were you happy?</i> (не <s>Did you be</s>)."],
+ qs:[["You ___ late yesterday.","were","was","did"],["Я родился в Грозном:","I was born in Grozny.","I born in Grozny.","I am born in Grozny."],["He ___ at work last week.","was","were","did"],["___ the lesson interesting?","Was","Were","Did"]]},
+ed:{ex:["I studied mathematics in college.","The mechanic helped me fix my car.","Sarah played the piano as a child.","We watched cartoons on Saturday.","He stopped the car."],
+ exc:["Удвоение: <i>stop → stopped, plan → planned</i>.","согл. + y → ied: <i>study → studied, cry → cried</i>; но <i>play → played</i>.","Неправильные глаголы -ed не получают: <i>go → went</i>, не <s>goed</s>."],
+ qs:[["plan →","planned","planed","plannd"],["cry →","cried","cryed","craid"],["clean →","cleaned","cleant","cleanned"],["go →","went","goed","gone"]]},
+did:{ex:["I didn't watch the documentary. — Я не смотрел документалку.","Did you see the film? — Yes, I did.","Where did she stop her car?","Why didn't you visit me?","What time did the film finish?"],
+ exc:["После did / didn't — всегда 1-я форма: <i>Did he go?</i> (не <s>Did he went</s>).","С was/were — без did: <i>Were you at home?</i>","could / couldn't — тоже без did: <i>I couldn't find it.</i>"],
+ qs:[["Did he ___ to the party?","go","went","gone"],["She ___ a car. (не было)","didn't have","didn't had","hadn't"],["Why ___ you visit me?","didn't","weren't","don't"],["He ___ find it. (не смог)","couldn't","didn't could","can't"]]},
+irr:{ex:["I lost my keys yesterday, but I found them later.","He broke his leg while skiing.","I bought a detective story.","We had a picnic in the park.","Somebody took my laptop."],
+ exc:["Одинаковые три формы: <i>put-put-put, cut-cut-cut, hit-hit-hit, cost-cost-cost</i>.","read — read — read: пишется одинаково, но во 2-й и 3-й форме читается «рэд».","Не путай: <i>think → thought, buy → bought, teach → taught, catch → caught</i>."],
+ qs:[["I ___ a cup of tea. (make)","made","maked","make"],["She ___ her umbrella. (forget)","forgot","forgetted","forget"],["He ___ me a letter. (write)","wrote","writed","written"],["It ___ ten euros. (cost, вчера)","cost","costed","costs"],["She ___ the answer. (know)","knew","knowed","known"]]},
+ghg:{ex:["I get up at 7.","We had breakfast together.","They went to the beach.","I got a gift for my birthday.","We got home late."],
+ exc:["get home, но <b>go home</b> — оба без to: <i>go home</i> (не <s>go to home</s>).","have a shower / a bath — принимать душ / ванну.","go shopping / swimming — с -ing."],
+ qs:[["Как правильно?","We went home.","We went to home.","We got to home."],["___ shopping","go","have","get"],["___ a bath","have","go","get"],["___ a taxi","get","go","have"]]},
+pc:{ex:["Look! The baby is laughing.","Listen! The wind is blowing.","They are playing basketball in the park.","I'm not watching TV now.","Are you reading? — Yes, I am."],
+ exc:["Не все глаголы бывают с -ing: <i>like, love, want, know, need</i> обычно в Simple: <i>I want a coffee</i> (не <s>I'm wanting</s>).","-ing правила те же: <i>sit → sitting, write → writing</i>.","Не забывай am/is/are: <i>She is reading</i> (не <s>She reading</s>)."],
+ qs:[["She ___ in the garden now. (sit)","is sitting","is siting","sitting"],["I ___ a coffee now.","want","am wanting","wanting"],["They ___ now. (не спят)","aren't sleeping","don't sleeping","not sleeping"],["My mother ___ at the moment. (cook)","is cooking","cooks","cooking"]]},
+psvc:{ex:["He usually plays basketball. Right now he is playing football.","I read a lot. This week I'm reading a book about history.","She goes to school by bus. Today she's walking.","Every morning she goes for a run."],
+ exc:["Слова-сигналы Simple: always, usually, often, every…, on Mondays.","Слова-сигналы Continuous: now, right now, at the moment, today, this week, Look! Listen!","know / want / like — всегда Simple, даже «сейчас»."],
+ qs:[["Look! It ___.","is raining","rains","rain"],["It ___ a lot in autumn here.","rains","is raining","rain"],["I ___ the answer now.","know","am knowing","knowing"],["What ___ you doing now?","are","do","is"]]},
+dir:{ex:["Go straight on and turn left at the traffic lights.","The bank is opposite the station.","It's on the corner of the street.","Turn right at the roundabout.","Excuse me, how can I get to the museum?"],
+ exc:["<b>on</b> the corner (на углу улицы), <b>at</b> the traffic lights, <b>at</b> the roundabout.","opposite — без of: <i>opposite the station</i>.","Вежливо: Excuse me, could you tell me the way to…?"],
+ qs:[["Повернуть направо на светофоре:","turn right at the traffic lights","turn right in the traffic lights","turn to right on traffic lights"],["The café is ___ the bank.","opposite","opposite of","in front"],["Перекрёсток —","crossroads","roundabout","corner"]]},
+some:{ex:["I have some pencils. — У меня есть несколько карандашей.","Would you like some juice? — Хочешь сока?","I don't have any rice. — У меня нет риса.","Is there any butter in the fridge?","Can I have an apple?"],
+ exc:["В предложении и просьбе — <b>some</b>, хотя это вопрос: <i>Would you like some tea? Can I have some water?</i>","a / an — только с одной штукой: <i>a fork</i>; с water, rice, money — some/any.","Не путай: <i>I don't have any</i> (= нет совсем)."],
+ qs:[["Can I have ___ water, please?","some","any","a"],["Is there ___ coffee left?","any","some","a"],["Do you have ___ tomatoes? — No, I don't have ___.","any … any","some … some","any … some"],["There isn't ___ knife in the kitchen.","a","an","some"],["I need ___ water.","some","a","any"]]},
+much:{ex:["How many apples are there?","How much milk do you need?","I don't have much money.","There are a lot of books on the shelf.","I drink a little coffee and a few glasses of water."],
+ exc:["Неисчисляемые: <i>water, milk, sugar, money, time, sleep, information, bread, rice</i>.","В утверждениях лучше <b>a lot of</b>: <i>I have a lot of time</i> (а не <s>I have much time</s>).","a lot — без of в конце: <i>How much do you drink? — A lot.</i>"],
+ qs:[["How much sugar do you put in your tea? — A ___.","lot","lot of","much"],["___ sleep did you get last night?","How much","How many"],["___ friends do you have in your class?","How many","How much"],["I have ___ time today.","a lot of","much","many"],["There are ___ people here.","a lot of","much","a little"]]},
+going:{ex:["She's going to learn the guitar. — Она собирается учиться на гитаре.","They're going to visit their grandparents.","I'm not going to watch TV tonight.","Are you going to meet your friends? — Yes, I am.","Look at the clouds! It's going to rain."],
+ exc:["Не забывай am/is/are: <i>I'm going to</i> (не <s>I going to</s>).","После going to — 1-я форма: <i>going to buy</i> (не <s>going to bought</s>).","Вопрос — am/is/are вперёд: <i>Is she going to sleep?</i> (не <s>Does she going</s>)."],
+ qs:[["I ___ going to organise a party.","am","is","—"],["Is she going to ___ a bath?","have","has","having"],["What ___ you going to do?","are","do","is"],["She's going to ___ dinner.","make","makes","made"]]},
+can:{ex:["I can ride a bike. — Я умею кататься на велосипеде.","She can't cook. — Она не умеет готовить.","Can you help me? — Yes, I can.","You can't park here. — Здесь нельзя парковаться.","I could swim when I was five."],
+ exc:["can = и «умею», и «можно»: <i>Can I go out?</i>","Нет формы <s>cans</s> и <s>to can</s>; can't = cannot (пишется слитно).","В прошлом — could: <i>I couldn't sleep last night.</i>"],
+ qs:[["You ___ park here. (нельзя)","can't","don't can","not can"],["___ I go out? — Yes, you can.","Can","Do","Am"],["I ___ sleep last night. (не мог)","couldn't","can't","didn't can"],["cannot пишется:","cannot","can not","cann't"]]},
+there:{ex:["There is a TV in the room.","There are two beds and a desk.","There isn't a computer.","Are there any shops near here? — Yes, there are.","There was a big ship in the port."],
+ exc:["Глагол по первому слову после него: <i>There <b>is</b> a desk and two chairs.</i>","There is ≠ It is: <i>There is a dog in the yard. It is big.</i>","there (там) ≠ their (их)."],
+ qs:[["There ___ a desk and two chairs.","is","are","be"],["There's a dog in the yard. ___ is very big.","It","There","Its"],["___ any milk? — No, there isn't.","Is there","Are there","Is it"],["There ___ many people at the festival last year.","were","was","are"]]},
+mine:{ex:["Whose phone is this? — It's mine.","Is this your bag? — No, it's hers.","Their car is red, ours is black.","This book is yours.","Whose apples are these?"],
+ exc:["После mine/yours/hers существительное не ставим: <i>It's mine</i> (не <s>It's mine phone</s>).","hers, ours, yours, theirs — без апострофа (не <s>her's</s>).","<b>his</b> — и «его» перед словом, и «его» без слова: <i>his car / It's his.</i>"],
+ qs:[["Как правильно?","This bag is hers.","This bag is her's.","This bag is her."],["Their car is red, ___ is black. (наша)","ours","our","us"],["It's ___. (его)","his","him","he's"],["Whose ___ are these? (яблоки)","apples","apple's","applies"]]},
+would:{ex:["I'd like a cup of tea, please. — Я бы хотел чашку чая.","Would you like to go to the cinema? — Хочешь пойти в кино?","She wouldn't like to work there.","Would they like to join us?","What would you like to eat?"],
+ exc:["После would like — <b>to</b> + глагол: <i>I'd like to go</i> (не <s>I'd like go</s>).","Would you like…? — предложение; Do you like…? — нравится ли вообще.","Краткий ответ: <i>Yes, I would. / No, thank you.</i>"],
+ qs:[["___ you like a cup of tea? (предлагаю сейчас)","Would","Do"],["___ you like tea? (вообще нравится?)","Do","Would"],["What would you like ___ eat?","to","—","for"],["Would they like to come? — No, they ___.","wouldn't","don't","aren't"]]},
+comp:{ex:["Regular lessons are longer than speakings.","Green Street is narrower than Leon Street.","Take my coffee, it's hotter than yours.","She's always happier than her sister.","Her idea is better than his."],
+ exc:["<b>good → better, bad → worse, far → farther/further</b>.","Двусложные на -y → ier: <i>happy, busy, easy, noisy</i>.","Не смешивай способы: <s>more bigger</s>, <s>more easier</s> — только bigger, easier.","than — «чем»; then — «потом»."],
+ qs:[["Today my connection is ___ than yesterday.","worse","badder","more bad"],["Our house is ___ from school than theirs.","farther","farer","more far"],["Как правильно?","My brother runs faster than me.","My brother runs more faster than me.","My brother runs fast than me."],["busy →","busier","busyer","more busy"],["noisy →","noisier","more noisy","noisyer"],["thin →","thinner","thiner","more thin"]]},
+sup:{ex:["This is the oldest building in the city.","She is the nicest person I have ever met.","Everest is the highest mountain in the world.","This is the most expensive restaurant in our city.","Bilal is the best player in the team."],
+ exc:["Перед превосходной — <b>the</b>: <i>the biggest</i> (не <s>biggest</s> один).","<b>the best, the worst, the farthest/furthest</b>.","Не смешивай: <s>the most biggest</s> — только the biggest.","«Один из самых» — one of the + мн. ч.: <i>one of the best players</i>."],
+ qs:[["Yesterday was ___ football match ever.","the worst","the baddest","the most bad"],["This is ___ way. (far)","the farthest","the farest","the most far"],["He is one of ___ players.","the best","the better","best"],["Как правильно?","the biggest","the most biggest","the most big"],["happy → самый","the happiest","the happyest","the most happy"],["Moscow is ___ city in our country.","the biggest","the bigger","biggest"]]},
+adv:{ex:["Please, talk slowly. — Говори медленно.","She sang beautifully. — Она красиво пела.","He drives carefully. — Он водит осторожно.","They swim fast. — Они быстро плавают.","He always eats healthily."],
+ exc:["<b>good → well</b> (не <s>goodly</s>).","Не меняются: <b>fast, hard, late, early</b> (нет <s>fastly</s>).","<b>hard</b> — усердно, <b>hardly</b> — почти не; <b>late</b> — поздно, <b>lately</b> — в последнее время.","После be / look / feel — прилагательное: <i>She looks happy</i> (не <s>happily</s>)."],
+ qs:[["She looks ___.","happy","happily"],["He came home ___. (поздно)","late","lately"],["She sings very ___.","well","good"],["The Spaniards are perfect drivers. They drive ___.","perfectly","perfect","perfectely"],["He studied ___. He passed the exam.","hard","hardly"],["We played ___ and lost 5-1.","badly","bad","badily"]]},
+ppbe:{ex:["I have been to Grozny. — Я был в Грозном.","She has never been to Italy. — Она никогда не была в Италии.","We've been to Asia twice. — Мы были в Азии дважды.","Have you ever been to France? — No, I haven't.","How many times has your father been abroad?"],
+ exc:["<b>been to</b> — побывал (вернулся); <b>gone to</b> — уехал туда (ещё там).","Здесь <b>been</b> — от to be, поэтому <b>been to</b>, а не <s>was to</s>.","he's = he <b>has</b> (если дальше been): <i>He's been to Paris.</i>","Точная дата в прошлом — Past Simple: <i>I was in Paris in 2020.</i>"],
+ qs:[["Я был в Париже в 2020 году:","I was in Paris in 2020.","I have been to Paris in 2020."],["Where's Ali? — He has ___ to the shop.","gone","been"],["He's been to Paris. He's = ?","He has","He is"],["I ___ to Tokyo. (никогда)","have never been","have never gone","never was"],["___ Alex been to India?","Has","Have","Is"]]},
+ppv:{ex:["He has won seven championships. — Он выиграл семь чемпионатов.","I've lost my keys. — Я потерял ключи (их сейчас нет).","Have you ever broken your arm? — No, never.","She hasn't finished yet.","I've already read that book."],
+ exc:["V3 неправильных глаголов — 3-я колонка: <i>see → seen, eat → eaten, write → written, go → gone</i>.","<b>yesterday, last…, ago, in 2006</b> → только Past Simple: <i>I saw him yesterday</i> (не <s>I have seen him yesterday</s>).","<b>ever, never, already, yet, just, this week</b> → Present Perfect.","yet — в отрицаниях и вопросах в конце: <i>I haven't done it yet.</i>"],
+ qs:[["I ___ him yesterday.","saw","have seen"],["I ___ never ___ sushi before.","have … eaten","did … eat","have … ate"],["Sarah has ___ some great photos. (take)","taken","took","taked"],["They have ___ that movie three times. (watch)","watched","watch","watching"],["Have you ___ my keys? (see)","seen","saw","see"],["She has ___ a letter to her friend. (write)","written","wrote","writed"],["I've ___ my homework. Can I go out? (do)","done","did","do"]]}
+};
+for(const r of RULES){const x=EXTRA[r.id];if(!x)continue;r.ex=x.ex||[];r.exc=x.exc||[];if(x.qs)r.qs=r.qs.concat(x.qs)}
+
 /* ====== НАСТРОЙКА: вставь сюда данные своего проекта Supabase ====== */
 const SUPABASE_URL = "https://bpjrekuabqxheiotjvqc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AlZ4dNBuX7yPY_kRZMq--A_b1VLcvoR";  // публичный ключ, его можно показывать
@@ -1517,6 +1637,7 @@ function mergeState(a,b){
   const ta=a.time||{},tb=b.time||{};
   out.time.total=Math.max(ta.total||0,tb.total||0);
   for(const src of [ta.days||{},tb.days||{}])for(const [d,ms] of Object.entries(src))out.time.days[d]=Math.max(out.time.days[d]||0,ms);
+  out.mist={};for(const src of [a.mist||{},b.mist||{}])for(const [k,m] of Object.entries(src)){const c=out.mist[k];if(!c||(m.t||0)>(c.t||0))out.mist[k]=m}
   const pa=a.path||{},pb=b.path||{};
   out.path=((pa.rounds||0)*1000+(pa.i||0))>=((pb.rounds||0)*1000+(pb.i||0))?{i:pa.i||0,rounds:pa.rounds||0}:{i:pb.i||0,rounds:pb.rounds||0};
   return out;
@@ -1661,7 +1782,7 @@ function wordItem(w,forceMC){
   return{type:"mc",w,dir,prompt:dir==="en"?w.en:w.ru,correct:ans,opts:shuffle([ans,...dis])};
 }
 const verbItem=v=>({type:"verb",v});
-function ruleQ(r,i){const q=r.qs[i];if(Array.isArray(q))return{type:"rq",r,prompt:q[0],correct:q[1],opts:shuffle(q.slice(1))};return{type:"rt",r,prompt:q.t,a:q.a}}
+function ruleQ(r,i){const q=r.qs[i];if(Array.isArray(q))return{type:"rq",r,qi:i,prompt:q[0],correct:q[1],opts:shuffle(q.slice(1))};return{type:"rt",r,qi:i,prompt:q.t,a:q.a}}
 const pick=(arr,n)=>shuffle(arr).slice(0,n);
 
 function chooseWords(pool,n){
@@ -1704,6 +1825,41 @@ function build5(){
   return{title:"5 минут",queue:q.concat(mix),focusRule:p.r.id};
 }
 
+/* ====== МОИ ОШИБКИ ======
+   S.mist["правило#номер вопроса"] = {n: сколько раз ошибся, f: верных ответов подряд после ошибки, t: когда}
+   Вопрос уходит из списка после 2 верных ответов подряд. Слова и глаголы — те, где была ошибка и они ещё не закреплены. */
+function noteMistake(item,ok){
+  S.mist=S.mist||{};const k=item.r.id+"#"+item.qi;
+  if(!ok){const m=S.mist[k]||{n:0,f:0,t:0};m.n++;m.f=0;m.t=Date.now();S.mist[k]=m}
+  else if(S.mist[k]){S.mist[k].f++;if(S.mist[k].f>=2)delete S.mist[k]}
+  save();
+}
+function ruleMistakes(){
+  return Object.entries(S.mist||{}).map(([k,m])=>{const [id,qi]=k.split("#");const r=RULE[id];return r&&r.qs[+qi]?{r,qi:+qi,m}:null}).filter(Boolean).sort((a,b)=>b.m.t-a.m.t);
+}
+const weak=x=>{const it=S.items[x.k];return !!it&&it.w>0&&it.b<2};
+function mistCount(){return ruleMistakes().length+WORDS.filter(weak).length+VERBS.filter(weak).length}
+function buildFix(){
+  const rq=ruleMistakes().slice(0,15).map(x=>Object.assign(ruleQ(x.r,x.qi),{review:true}));
+  const ws=shuffle(WORDS.filter(weak)).slice(0,8).map(w=>wordItem(w,true));
+  const vs=shuffle(VERBS.filter(weak)).slice(0,6).map(verbItem);
+  return{title:"Работа над ошибками",fix:true,queue:shuffle([...rq,...ws,...vs])};
+}
+function qText(r,qi){const q=r.qs[qi];return Array.isArray(q)?{p:q[0],a:q[1]}:{p:q.t,a:q.a[0]}}
+function renderMist(){
+  const rm=ruleMistakes(),ws=WORDS.filter(weak),vs=VERBS.filter(weak),n=rm.length+ws.length+vs.length;
+  const groups={};rm.forEach(x=>{(groups[x.r.id]=groups[x.r.id]||[]).push(x)});
+  return shell(`<div class="stack">
+  <div class="sheet margin stack"><div class="kind">Мои ошибки</div>
+    <p style="margin:0">${n?`Сейчас в списке <b>${n}</b>. Каждая ошибка уходит отсюда, когда ответишь на неё верно 2 раза подряд.`:"Ошибок нет. Всё, на чём ошибёшься в любой тренировке, появится здесь."}</p>
+    ${n?`<button class="btn" id="goFix">Работа над ошибками · ${Math.min(n,29)} заданий</button>`:""}
+  </div>
+  ${rm.length?`<div class="sheet"><div class="label" style="margin-bottom:6px">Правила · ${rm.length}</div>${Object.values(groups).map(g=>`<div class="mgroup"><button class="linkbtn" data-rule-open="${g[0].r.id}" style="padding:0;font-weight:600;color:var(--ink);text-decoration:none;text-align:left;display:block;margin-bottom:2px">${esc(g[0].r.unit)} · ${esc(g[0].r.title)} →</button>${g.map(x=>{const t=qText(x.r,x.qi);return `<div class="mist">${esc(t.p)} → <b>${esc(t.a)}</b> <span class="muted small">· ошибся ${x.m.n} раз${x.m.f?", уже 1 раз верно":""}</span></div>`}).join("")}</div>`).join("")}</div>`:""}
+  ${ws.length?`<div class="sheet"><div class="label" style="margin-bottom:6px">Слова · ${ws.length}</div>${ws.map(w=>`<div class="mist"><b>${esc(w.en)}</b> ${sayBtn(w.en)} — ${esc(w.ru)} <span class="muted small">· урок ${esc(w.set)}</span></div>`).join("")}</div>`:""}
+  ${vs.length?`<div class="sheet"><div class="label" style="margin-bottom:6px">Глаголы · ${vs.length}</div>${vs.map(v=>`<div class="mist"><b>${esc(v.b)} — ${esc(v.p)} — ${esc(v.pp)}</b> · ${esc(v.ru)}</div>`).join("")}</div>`:""}
+  </div>`,"mist");
+}
+
 /* ====== СЕССИЯ ====== */
 let R=null;
 function startSession(sess){R=Object.assign({i:0,ok:0,total:0,mistakes:[],tally:{},answered:false,retried:new Set()},sess);view="session";lastAct=Date.now();render()}
@@ -1712,7 +1868,7 @@ function record(item,ok,key){
   if(item.retry){return}
   R.total++;if(ok)R.ok++;
   if(item.type==="rq"||item.type==="rt"){
-    const id=item.r.id;
+    const id=item.r.id;noteMistake(item,ok);
     if(item.review){if(!ok&&S.items["r:"+id]){S.items["r:"+id].d=0;save()}}
     else{const t=R.tally[id]||(R.tally[id]={ok:0,n:0});t.n++;if(ok)t.ok++}
   }else if(key){grade(key,ok)}
@@ -1765,6 +1921,7 @@ function renderHome(){
   return shell(`<div class="stack">
     <button class="big-start" id="go5"><b>Начать · 5 минут</b><span>Правило «${esc(p.r.title)}»${newR?" (новое)":""} · ${p.words.length} слов · ${p.verbs.length} глаголов</span></button>
     ${pathButton()}
+    <button class="btn ghost" data-tab="mist" style="width:100%;text-align:left;padding:14px 18px;${mistCount()?"background:var(--bad-soft);color:var(--text)":""}"><b>Мои ошибки</b> <span class="small">· ${mistCount()?mistCount()+" — повторить":"пока нет"}</span></button>
     <button class="btn ghost" id="goExam" style="width:100%;text-align:left;padding:14px 18px"><b>Пробный экзамен</b> <span class="small">· 25 вопросов по всем правилам курса</span></button>
     <div class="tiles">${statTile(WORDS,"слов")}${statTile(VERBS,"глаголов")}${statTile(rulesAsItems,"правил")}</div>
     <div class="sheet"><div class="label" style="margin-bottom:8px">Кто сколько занимается</div><div id="board"><p class="small muted" style="margin:0">Загружаю таблицу…</p></div></div>
@@ -1780,9 +1937,9 @@ function renderHome(){
 }
 function renderRules(){
   if(sub){const r=RULE[sub];return shell(`<div class="stack"><button class="linkbtn" data-back style="align-self:flex-start">← Все правила</button>
-    <div class="sheet margin rule"><div class="kind">Урок ${esc(r.unit)}</div><h2>${esc(r.title)}</h2><div class="tablewrap">${r.body}</div></div>
+    <div class="sheet margin rule"><div class="kind">Урок ${esc(r.unit)}</div><h2>${esc(r.title)}</h2>${ruleHtml(r)}</div>
     <button class="btn" data-train-rule="${r.id}">Потренировать (${r.qs.length} вопросов)</button></div>`,"rules")}
-  let h="";for(const s of allSecs()){if(!RULES.some(r=>r.sec===s))continue;h+=`<div class="label" style="margin:14px 0 4px">Раздел ${s}</div><div class="sheet list" style="padding:4px 14px">`+orderedRules().filter(r=>r.sec===s).map(r=>`<button class="li" data-rule="${r.id}"><span class="u">${esc(r.unit)}</span><span class="t">${esc(r.title)}</span>${dots("r:"+r.id)}</button>`).join("")+"</div>"}
+  let h="";for(const s of allSecs()){if(!RULES.some(r=>r.sec===s))continue;h+=`<div class="label" style="margin:14px 0 4px">Раздел ${s}</div><div class="sheet list" style="padding:4px 14px">`+orderedRules().filter(r=>r.sec===s).map(r=>`<button class="li" data-rule="${r.id}"><span class="u">${esc(r.unit)}</span><span class="t">${esc(r.title)}${(n=>n?` <span class="small" style="color:var(--bad)">· ошибок ${n}</span>`:"")(ruleMistakes().filter(x=>x.r.id===r.id).length)}</span>${dots("r:"+r.id)}</button>`).join("")+"</div>"}
   return shell(`<div class="stack" style="margin-bottom:6px">${pathButton()}</div><p class="small muted" style="margin:0 0 4px">Все правила курса. Нажми, чтобы открыть шпаргалку и потренировать.</p>${h}`,"rules");
 }
 function renderWords(){
@@ -1813,7 +1970,7 @@ function renderSession(){
   let body="";
   const tag=it.retry?" · повтор":"";
   if(it.type==="card"){
-    body=`<div class="sheet margin rule"><div class="kind">${R.path?"Все правила подряд":"Правило дня"} · урок ${esc(it.r.unit)}</div><h2>${esc(it.r.title)}</h2><div class="tablewrap">${it.r.body}</div>
+    body=`<div class="sheet margin rule"><div class="kind">${R.path?"Все правила подряд":"Правило дня"} · урок ${esc(it.r.unit)}</div><h2>${esc(it.r.title)}</h2>${ruleHtml(it.r)}
     <div class="actions"><button class="btn" id="nextBtn">Понятно, проверить себя →</button></div></div>`;
   }else if(it.type==="rq"||it.type==="mc"){
     const isW=it.type==="mc";
@@ -1840,7 +1997,13 @@ function showNext(extra){
   fb.insertAdjacentHTML("afterend",(extra||"")+`<div class="actions"><button class="btn" id="nextBtn">Дальше →</button></div>`);
   R.answered=true;document.getElementById("nextBtn").focus();
 }
-function miniRule(r){return `<div class="mini-rule rule"><h3>Напоминание: ${esc(r.title)}</h3><div class="tablewrap">${r.body}</div></div>`}
+function ruleHtml(r){
+  let h=`<div class="tablewrap">${r.body}</div>`;
+  if(r.ex&&r.ex.length)h+=`<div class="rx"><div class="label">Примеры</div><ul>${r.ex.map(x=>`<li>${esc(x)} ${sayBtn(x.split(" — ")[0])}</li>`).join("")}</ul></div>`;
+  h+=excHtml(r);return h;
+}
+function excHtml(r){return r.exc&&r.exc.length?`<div class="rx exc"><div class="label">Исключения и ловушки</div><ul>${r.exc.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+function miniRule(r){return `<div class="mini-rule rule"><h3>Напоминание: ${esc(r.title)}</h3><div class="tablewrap">${r.body}</div>${excHtml(r)}</div>`}
 function answerOpt(i){
   const it=cur();if(R.answered)return;
   const chosen=it.opts[i],ok=chosen===it.correct;
@@ -1875,17 +2038,17 @@ function pathEndNote(){const L=orderedRules(),st=pathState();
   return `<p style="margin:0">Остановился на правиле <b>${st.i+1} из ${L.length}</b> — «${esc(L[st.i].title)}». В следующий раз начнёшь отсюда, с любого устройства.</p>`}
 function renderEnd(){
   const pct=R.total?Math.round(R.ok/R.total*100):100;
-  return shell(`<div class="sheet margin stack"><div class="kind">${R.exam?"Пробный экзамен":R.path?"Все правила подряд":"Готово"}</div>
+  return shell(`<div class="sheet margin stack"><div class="kind">${R.fix?"Работа над ошибками":R.exam?"Пробный экзамен":R.path?"Все правила подряд":"Готово"}</div>
   <div><span class="result-n">${R.ok}/${R.total}</span> <span class="muted">верно (${pct}%)</span></div>
-  ${R.mistakes.length?`<div><div class="label" style="margin-bottom:4px">Над чем поработать</div>${R.mistakes.map(m=>`<div class="mist">${m}</div>`).join("")}<p class="small muted">Эти задания вернутся завтра.</p></div>`:`<p style="margin:0">Без ошибок. Всё это вернётся через несколько дней, чтобы закрепилось.</p>`}
+  ${R.mistakes.length?`<div><div class="label" style="margin-bottom:4px">Над чем поработать</div>${R.mistakes.map(m=>`<div class="mist">${m}</div>`).join("")}<p class="small muted">Все ошибки сохранены в «Мои ошибки» — там их можно повторить.</p></div>`:`<p style="margin:0">Без ошибок. Всё это вернётся через несколько дней, чтобы закрепилось.</p>`}
   ${R.path?pathEndNote():""}
-  <div class="actions">${R.path?`<button class="btn" id="goPath">${R.pathDone?"Пройти все правила заново":"Продолжить правила"}</button>`:R.exam?`<button class="btn" id="goExam">Ещё один пробный экзамен</button>`:`<button class="btn" id="again">Ещё 5 минут</button>`}<button class="btn ghost" data-tab="home">На главную</button></div></div>`,"home");
+  <div class="actions">${R.path?`<button class="btn" id="goPath">${R.pathDone?"Пройти все правила заново":"Продолжить правила"}</button>`:R.fix?`<button class="btn" id="goFix">Ещё раз по ошибкам</button>`:R.exam?`<button class="btn" id="goExam">Ещё один пробный экзамен</button>`:`<button class="btn" id="again">Ещё 5 минут</button>`}<button class="btn ghost" data-tab="home">На главную</button></div></div>`,"home");
 }
 function render(){
   if(view==="session"){renderSession();return}
   if(view==="end"){app.innerHTML=renderEnd();return}
   if(!me){renderAuth();return}
-  app.innerHTML=view==="rules"?renderRules():view==="words"?renderWords():view==="verbs"?renderVerbs():view==="admin"&&isAdmin?renderAdmin():renderHome();
+  app.innerHTML=view==="rules"?renderRules():view==="words"?renderWords():view==="verbs"?renderVerbs():view==="admin"&&isAdmin?renderAdmin():view==="mist"?renderMist():renderHome();
   if(view==="home")loadBoard();
 }
 
@@ -1984,6 +2147,8 @@ app.addEventListener("click",e=>{
   if(t.dataset.tab){adminMsg="";view=t.dataset.tab;sub=null;R=null;render();window.scrollTo(0,0);return}
   if(t.id==="go5"||t.id==="again"){startSession(build5());return}
   if(t.id==="goPath"){startPath();return}
+  if(t.id==="goFix"){const f=buildFix();if(f.queue.length)startSession(f);else{view="mist";render()}return}
+  if(t.dataset.ruleOpen){view="rules";sub=t.dataset.ruleOpen;render();window.scrollTo(0,0);return}
   if(t.id==="goExam"){startSession(buildExam(25));return}
   if(t.dataset.focus!==undefined){S.focus=+t.dataset.focus;save();render();return}
   if(t.id==="reset"){document.getElementById("resetArea").innerHTML=`<div class="confirm"><span>Удалить весь прогресс?</span><button class="btn badb" id="resetYes">Да, удалить</button><button class="btn ghost" id="resetNo">Отмена</button></div>`;return}
