@@ -118,6 +118,55 @@ textarea.ans{font:400 .95rem/1.45 var(--f-body);resize:vertical}
 .board th,.board td.f{white-space:nowrap}
 @media (max-width:420px){.tiles{grid-template-columns:repeat(3,1fr)}.tile{padding:10px}.prompt{font-size:1.2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{margin:0}
+.wrap{padding-top:clamp(14px,4vh,46px)}
+.sheet,.tiles .tile,nav.tabs{box-shadow:0 4px 14px #153d8110}
+.welcome,.big-start{background:linear-gradient(115deg,#183784,#2857bf);color:white;border-radius:20px;box-shadow:0 8px 20px #163f9324}
+.welcome{position:relative;padding:26px;margin-bottom:18px;overflow:hidden}
+.welcome h1{font:700 clamp(24px,6vw,36px)/1.22 var(--f-display);margin:12px 0}
+.welcome p{font-size:.94rem;margin:0 0 20px;color:#e2ecff;max-width:65%}
+.welcome .label{color:#ffdc81}
+.welcome a{display:inline-block;background:#ffdd85;color:#122d65;border-radius:11px;padding:12px 18px;font-weight:700;text-decoration:none}
+.welcome a:hover{background:#ffeaaf}
+.flash{position:absolute;right:7%;top:26%;transform:rotate(9deg);background:repeating-linear-gradient(#fff 0 23px,#dae5fb 23px 24px);color:#183784;border-radius:10px;padding:24px 12px;text-align:center;width:25%;box-shadow:-9px 7px #ffcf65,0 12px 22px #001c5a55;font:700 clamp(16px,4vw,25px)/1.5 var(--f-display)}
+.flash small{display:block;font:500 14px/24px var(--f-body);color:#824125}
+.flash:before{content:"";position:absolute;top:-9px;left:28%;width:44%;height:18px;background:#ffecaccf;transform:rotate(-15deg)}
+#authForm input{font:inherit}
+#authForm label{font-size:.9rem;color:var(--text)}
+.chip,nav.tabs button,.linkbtn{min-height:42px}
+.chip{padding-inline:15px}
+.btn:hover,.big-start:hover{filter:brightness(1.09)}
+.lookup{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.lookup div{flex:1}
+.lookup:last-child{border:0}
+.guest-note{background:var(--ink-soft);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:.88rem}
+@media(max-width:500px){
+ .welcome{padding:20px}
+ .flash{top:22%;right:6%;padding:14px 4px}
+ .welcome p{font-size:.85rem;max-width:68%}
+ .welcome a{width:100%;text-align:center}
+ .sheet.margin{padding:16px 14px 16px 24px}
+ .sheet.margin:before{left:11px}
+ .brand{font-size:1rem}
+ nav.tabs{gap:1px;display:flex;flex-wrap:wrap}
+ nav.tabs button{flex:1;font-size:.8rem}
+ .big-start b{font-size:1.15rem}
+ .tile{min-width:0;overflow-wrap:anywhere}
+ .stack>*{min-width:0}
+}
+
+.prep{overflow-wrap:anywhere}
+.prepStart{background:#ffdf87;color:#132e62;padding:13px 18px;font-weight:700;border:0;border-radius:12px}
+.prepRow{display:flex;text-align:left;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line);background:none;width:100%;padding:16px 0;gap:12px}
+.prepRow strong{white-space:nowrap;color:var(--ink);font:500 .84rem var(--f-mono)}
+.prepRow small{display:block;color:var(--muted);margin-top:4px}
+.prepRow:hover,.prep summary{color:var(--ink)}
+.prep summary{cursor:pointer;padding:7px 0}
+.prep .chip{border-radius:11px;text-align:left;max-width:100%;white-space:normal}
+.prep progress{accent-color:var(--ink)}
+.prep .linkbtn{margin-bottom:8px}
+.prep textarea{resize:vertical}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
 </head>
@@ -1593,10 +1642,11 @@ const dayStr=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMont
 const blank=()=>({items:{},days:[],focus:0,sessions:0,time:{total:0,days:{}}});
 let S=blank();
 const configured=/^https:\/\//.test(SUPABASE_URL)&&SUPABASE_KEY.length>20;
+const guest=new URLSearchParams(location.search).has("guest");
 let sb=null,me=null;
 let cloud={status:"idle",timer:null,busy:false,dirty:false};
 const lkey=()=>KEY+":"+(me?me.id:"guest");
-const save=()=>{try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}cloud.dirty=true;scheduleCloud()};
+const save=()=>{try{localStorage.setItem(lkey(),JSON.stringify(S));if(guest)cloud.status="idle"}catch(e){if(guest)setStatus("error")}if(guest)return;cloud.dirty=true;scheduleCloud()};
 function scheduleCloud(){if(!me)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(pushCloud,1500)}
 
 /* Время занятий: считается только активное время в тренировке, паузы больше минуты не идут в зачёт */
@@ -1643,7 +1693,7 @@ function mergeState(a,b){
   return out;
 }
 function setStatus(s){cloud.status=s;const el=document.getElementById("syncStatus");if(el)el.innerHTML=statusText()}
-function statusText(){return{idle:"",loading:"Загружаю прогресс…",saved:"✓ Прогресс сохранён в твоём аккаунте.",error:"Не удалось сохранить — нет связи с сервером. Прогресс пока в этом браузере, сохраню при следующем ответе."}[cloud.status]||""}
+function statusText(){if(guest)return cloud.status==="error"?"Браузер не сохранил прогресс. Разреши хранение данных сайта.":"";return{idle:"",loading:"Загружаю прогресс…",saved:"✓ Прогресс сохранён в твоём аккаунте.",error:"Не удалось сохранить — нет связи с сервером. Прогресс пока в этом браузере, сохраню при следующем ответе."}[cloud.status]||""}
 window.addEventListener("pagehide",()=>{if(cloud.dirty)pushCloud()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloud.dirty)pushCloud()});
 
@@ -1661,7 +1711,13 @@ function authError(e){
 }
 function renderAuth(){
   const reg=authMode==="register";
-  app.innerHTML=`<header class="top"><div class="brand">English за 5 минут<small>Elementary · уроки 1.1–4.7</small></div></header>
+  app.innerHTML=`<section class="welcome">
+    <div class="label">Elementary · Уроки 1.1–${esc(orderedRules().at(-1).unit)}</div>
+    <h1>English<br>за 5 минут</h1>
+    <div class="flash" aria-hidden="true">hello<small>привет</small></div>
+    <p>Подготовься к пересдаче на заданиях из экзамена.</p>
+    <a href="?guest=1&prep=1">К пересдаче без входа →</a><br><a style="background:none;color:white;padding:10px 0 0;font-weight:500" href="?guest=1">Обычные тренировки</a>
+  </section>
   <div class="sheet margin stack">
     <div class="chips"><button class="chip" data-auth="login" aria-pressed="${!reg}">Вход</button><button class="chip" data-auth="register" aria-pressed="${reg}">Регистрация</button></div>
     <form id="authForm" class="stack" autocomplete="on">
@@ -1671,7 +1727,7 @@ function renderAuth(){
       <button class="btn" type="submit" ${authBusy?"disabled":""}>${authBusy?"Подожди…":reg?"Создать аккаунт":"Войти"}</button>
     </form>
     ${authMsg?`<div class="feedback bad" role="status">${authMsg}</div>`:""}
-    <p class="small muted" style="margin:0">Прогресс у каждого свой и хранится на сервере — заходи с любого устройства.</p>
+    <p class="small muted" style="margin:0">Войди, чтобы продолжить на любом устройстве. Гостевой прогресс хранится отдельно в этом браузере.</p>
   </div>`;
 }
 async function doAuth(){
@@ -1907,7 +1963,7 @@ let view="home",sub=null,verbPart=0,verbQ="";
 const app=document.getElementById("app");
 function shell(inner,tab){
   const s=streak();
-  return `<header class="top"><div class="brand">English за 5 минут<small>${me?esc(me.name)+" · ":""}<button class="linkbtn" id="logout" style="padding:0;font-size:inherit">выйти</button></small></div>${s?`<span class="streak" title="Дней подряд">${s} дн. подряд</span>`:""}</header>
+  return `<header class="top"><div class="brand">English за 5 минут<small>${me?esc(me.name)+" · ":"Гость · "}<button class="linkbtn" id="logout" style="padding:0;font-size:inherit">${guest?"Войти":"Выйти"}</button></small></div>${s?`<span class="streak" title="Дней подряд">${s} дн. подряд</span>`:""}</header>
   <nav class="tabs" role="tablist" style="grid-template-columns:repeat(${isAdmin?5:4},1fr)">${[["home","Главная"],["rules","Правила"],["words","Слова"],["verbs","Глаголы"]].concat(isAdmin?[["admin","Добавить"]]:[]).map(([v,l])=>`<button role="tab" data-tab="${v}" aria-selected="${tab===v}">${l}</button>`).join("")}</nav>${inner}`;
 }
 function statTile(items,label){const n=items.length,l=items.filter(x=>learned(x.k)).length,w=items.filter(x=>!isNew(x.k)).length;
@@ -1919,12 +1975,13 @@ function renderHome(){
   const p=plan5();const rulesAsItems=RULES.map(r=>({k:"r:"+r.id}));
   const newR=isNew("r:"+p.r.id);
   return shell(`<div class="stack">
-    <button class="big-start" id="go5"><b>Начать · 5 минут</b><span>Правило «${esc(p.r.title)}»${newR?" (новое)":""} · ${p.words.length} слов · ${p.verbs.length} глаголов</span></button>
+    <button class="big-start" data-prep="list"><b>Подготовка к пересдаче →</b><span>Времена, письмо и пробный тест</span></button>
+    <button class="btn ghost" id="go5" style="display:grid;text-align:left;gap:6px"><b>Начать · 5 минут</b><span>Правило «${esc(p.r.title)}»${newR?" (новое)":""} · ${p.words.length} слов · ${p.verbs.length} глаголов</span></button>
     ${pathButton()}
     <button class="btn ghost" data-tab="mist" style="width:100%;text-align:left;padding:14px 18px;${mistCount()?"background:var(--bad-soft);color:var(--text)":""}"><b>Мои ошибки</b> <span class="small">· ${mistCount()?mistCount()+" — повторить":"пока нет"}</span></button>
     <button class="btn ghost" id="goExam" style="width:100%;text-align:left;padding:14px 18px"><b>Пробный экзамен</b> <span class="small">· 25 вопросов по всем правилам курса</span></button>
     <div class="tiles">${statTile(WORDS,"слов")}${statTile(VERBS,"глаголов")}${statTile(rulesAsItems,"правил")}</div>
-    <div class="sheet"><div class="label" style="margin-bottom:8px">Кто сколько занимается</div><div id="board"><p class="small muted" style="margin:0">Загружаю таблицу…</p></div></div>
+    ${guest?`<div class="guest-note">Ты занимаешься как гость. Прогресс сохраняется только в этом браузере и не переносится в аккаунт.</div>`:`    <div class="sheet"><div class="label" style="margin-bottom:8px">Кто сколько занимается</div><div id="board"><p class="small muted" style="margin:0">Загружаю таблицу…</p></div></div>`}
     <div class="sheet stack">
       <div><div class="label">Ждут повторения сегодня</div><div style="margin-top:4px">Слов: <b>${p.dueW}</b> · глаголов: <b>${p.dueV}</b> · правил: <b>${RULES.filter(r=>isDue("r:"+r.id)).length}</b></div></div>
       <div><div class="label" style="margin-bottom:6px">Слова из какого раздела</div>
@@ -1942,6 +1999,18 @@ function renderRules(){
   let h="";for(const s of allSecs()){if(!RULES.some(r=>r.sec===s))continue;h+=`<div class="label" style="margin:14px 0 4px">Раздел ${s}</div><div class="sheet list" style="padding:4px 14px">`+orderedRules().filter(r=>r.sec===s).map(r=>`<button class="li" data-rule="${r.id}"><span class="u">${esc(r.unit)}</span><span class="t">${esc(r.title)}${(n=>n?` <span class="small" style="color:var(--bad)">· ошибок ${n}</span>`:"")(ruleMistakes().filter(x=>x.r.id===r.id).length)}</span>${dots("r:"+r.id)}</button>`).join("")+"</div>"}
   return shell(`<div class="stack" style="margin-bottom:6px">${pathButton()}</div><p class="small muted" style="margin:0 0 4px">Все правила курса. Нажми, чтобы открыть шпаргалку и потренировать.</p>${h}`,"rules");
 }
+let wordQuery="";
+function updateWords(){
+  const q=norm(wordQuery);
+  const target=document.getElementById("matches");
+  document.getElementById("sets").hidden=!!q;
+  target.hidden=!q;
+  if(!q){target.innerHTML="";return}
+  const found=WORDS.filter(w=>norm(w.en+" "+w.ru).includes(q));
+  target.innerHTML=found.length?`<div class="label">Найдено · ${found.length}</div>`+found.map(w=>
+    `<div class="lookup"><div><b lang="en">${esc(w.en)}</b> ${sayBtn(w.en)}<br>${esc(w.ru)}</div>
+    <button class="chip" data-set="${esc(w.set)}">Урок ${esc(w.set)} →</button></div>`).join(""):"Ничего не найдено. Попробуй часть слова.";
+}
 function renderWords(){
   if(sub){const ws=WORDS.filter(w=>w.set===sub);
     return shell(`<div class="stack"><button class="linkbtn" data-back style="align-self:flex-start">← Все наборы</button>
@@ -1950,7 +2019,8 @@ function renderWords(){
     <div class="tablewrap"><table class="vt"><tbody>${ws.map(w=>`<tr><td><b>${esc(w.en)}</b> ${sayBtn(w.en)}</td><td>${esc(w.ru)}</td><td>${dots(w.k)}</td></tr>`).join("")}</tbody></table></div></div></div>`,"words")}
   let h="";for(const s of allSecs()){if(!WORDSETS.some(x=>x[1]===s))continue;h+=`<div class="label" style="margin:14px 0 4px">Раздел ${s}</div><div class="sheet list" style="padding:4px 14px">`+WORDSETS.filter(x=>x[1]===s).map(([id,,name])=>{const ws=WORDS.filter(w=>w.set===id);const l=ws.filter(w=>learned(w.k)).length;
     return `<button class="li" data-set="${esc(id)}"><span class="u">${esc(id)}</span><span class="t">${esc(name)}<div class="bar" style="max-width:160px"><i style="width:${Math.round(l/ws.length*100)}%"></i></div></span><span class="small muted">${l}/${ws.length}</span></button>`}).join("")+"</div>"}
-  return shell(`<p class="small muted" style="margin:0 0 4px">Слова из Quizlet к каждому ДЗ. Номер — урок, к которому они.</p>${h}`,"words");
+  return shell(`<input class="search" id="wordSearch" type="search" aria-label="Поиск по всем словам" placeholder="Поиск по-русски или по-английски" value="${esc(wordQuery)}">
+    <div class="sheet" style="margin-top:12px" id="matches" hidden></div><div id="sets">${h}</div>`,"words");
 }
 function renderVerbs(){
   const q=norm(verbQ);
@@ -2047,9 +2117,11 @@ function renderEnd(){
 function render(){
   if(view==="session"){renderSession();return}
   if(view==="end"){app.innerHTML=renderEnd();return}
-  if(!me){renderAuth();return}
+  if(!me&&!guest){renderAuth();return}
+  if(view==="prep"){app.innerHTML=prep.html();if(document.getElementById("counter"))prep.counter();return}
   app.innerHTML=view==="rules"?renderRules():view==="words"?renderWords():view==="verbs"?renderVerbs():view==="admin"&&isAdmin?renderAdmin():view==="mist"?renderMist():renderHome();
-  if(view==="home")loadBoard();
+  if(view==="words"&&!sub)updateWords();
+  if(view==="home"&&!guest)loadBoard();
 }
 
 /* ====== СВОИ СЛОВА И ПРАВИЛА (раздел «Добавить», только для админа) ====== */
@@ -2138,6 +2210,7 @@ async function deleteContent(id){
 app.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.auth){authMode=t.dataset.auth;authMsg="";renderAuth();return}
+  if(t.id==="logout"&&guest){location.assign(location.pathname);return}
   if(t.id==="logout"){if(cloud.dirty)pushCloud().finally(()=>sb.auth.signOut());else sb.auth.signOut();return}
   activity();
   if(t.dataset.say!==undefined){speak(t.dataset.say);return}
@@ -2170,7 +2243,7 @@ app.addEventListener("click",e=>{
   if(t.id==="flipYes"||t.id==="flipNo"){const it=cur();record(it,t.id==="flipYes",it.w.k);next();return}
 });
 app.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="authForm"){doAuth();return}if(e.target.id==="adminForm"){submitAdmin();return}activity();if(e.target.id==="tform")answerType();else if(e.target.id==="vform")answerVerb(false)});
-app.addEventListener("input",e=>{if(e.target.id==="vsearch"){verbQ=e.target.value;const pos=e.target.selectionStart;render();const s=document.getElementById("vsearch");s.focus();try{s.setSelectionRange(pos,pos)}catch(_){}}});
+app.addEventListener("input",e=>{if(e.target.id==="wordSearch"){wordQuery=e.target.value;updateWords();return}if(e.target.id==="vsearch"){verbQ=e.target.value;const pos=e.target.selectionStart;render();const s=document.getElementById("vsearch");s.focus();try{s.setSelectionRange(pos,pos)}catch(_){}}});
 document.addEventListener("keydown",e=>{
   if(view!=="session"||!R)return;
   activity();
@@ -2178,11 +2251,338 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&R.answered&&!e.target.matches("button")){e.preventDefault();next();return}
   if(!R.answered&&(it.type==="mc"||it.type==="rq")&&/^[1-4]$/.test(e.key)&&+e.key<=it.opts.length){answerOpt(+e.key-1)}
 });
+const prep=(()=>{
+const groups=[],bank={}
+function group(id,title,info,lines,options){
+ const g={id,title,info,keys:[]};groups.push(g)
+ lines.trim().split('\n').forEach((line,i)=>{
+ const [q,a,h='',o='',audio='']=line.split('|'),key=id+'-'+i
+ bank[key]={g,q,a:a.split('/').map(x=>x.split('~')),h,opts:o?o.split(';'):options,audio,key}
+ g.keys.push(key)
+ })
+}
+group('t','Времена','8 · Впиши пропущенные части. Смотри на время действия.',`
+Maria ___ at school last Friday. (not be)|wasn't~was not|Last Friday → прошлое. Maria = she, поэтому was. Для they было бы were.
+He ___ a new phone yesterday. (buy)|bought|Yesterday → Past Simple. Buy → bought → bought.
+My brother ___ to the radio right now. (listen)|is listening|Right now → действие идёт сейчас. He + is + глагол с -ing.
+They ___ a meeting tomorrow. (not have)|aren't going to have~are not going to have~aren't having~are not having~won't have~will not have~don't have~do not have|Для плана подойдёт are not going to have. Для договорённости можно сказать aren't having.
+Where ___ she last night? (be)|was|Last night → прошлое. В вопросе was ставим перед she.
+___ you ever ___ your keys? (lose)|have/lost|Опыт до настоящего момента → Have you ever + V3? Lose → lost → lost.
+I ___ to Germany. How is it? (not be)|haven't been~have not been~have never been|О поездках за всю жизнь говорим have been to. Отрицание — haven't been to.
+They ___ to New York last month. They took a bus. (not fly)|didn't fly~did not fly|Last month → Past Simple. После didn't нужна первая форма fly.
+___ he ___ a graduation ceremony next month? (have, план)|is/going to have~having|План → Is he going to have…? О договорённости можно спросить Is he having…?
+Who ___ the best athletes of the last decade? (be)|were|Прошедшее время, athletes во множественном числе → were.`)
+group('v','Неправильные глаголы','12 · Напиши обе формы по памяти.',`
+come|came/come|приходить
+think|thought/thought|думать
+ride|rode/ridden|ехать верхом или на велосипеде
+buy|bought/bought|покупать
+have|had/had|иметь
+eat|ate/eaten|есть
+take|took/taken|брать
+make|made/made|создавать
+swim|swam/swum|плавать
+write|wrote/written|писать
+feel|felt/felt|чувствовать
+fly|flew/flown|летать
+wake up|woke up/woken up|просыпаться. Сохрани up в обеих формах.
+say|said/said|говорить. Не путай с see → saw → seen.
+be|was, were~was were~were was~were, was/been|В первом поле укажи обе формы через запятую. Been to используется перед названием места.`)
+group('x','Новые примеры','Проверь те же правила в других предложениях.',`
+My friends ___ at home yesterday. (not be)|weren't~were not|Friends = they → were not.
+Anna ___ a letter last night. (write)|wrote|Last night → V2.
+Look! The children ___ in the lake. (swim)|are swimming|Children = they. Удваиваем m перед -ing.
+Where ___ Tom on Sunday last week? (be)|was|Tom = he → was.
+___ she ever ___ a horse? (ride)|has/ridden|She → has. Для опыта нужна V3.
+We ___ our tickets yesterday. (not buy)|didn't buy~did not buy|После didn't оставляем buy.
+___ they ___ to Rome next week? (fly, используй going to)|are/going to fly|They → are. После going to ставим fly.
+I ___ that film yet. (not see)|haven't seen~have not seen|Yet в отрицании → haven't + V3.
+What ___ he ___ yesterday? (say)|did/say|После did всегда первая форма.
+My sister usually ___ up at seven. (wake)|wakes|Привычка → Present Simple. She → окончание -s.`)
+group('r','Чтение · True или False','8 · Сверь утверждение с рассказом.',`
+Dereck enjoyed working as a cook in a restaurant.|False|Он ожидал, что будет весело, но ему было очень тяжело.
+His boss fired him from a restaurant because he spilled hot coffee on a customer.|False|Кофе он пролил в кафе. В ресторане он работал медленно.
+When he was a delivery guy he lost his way only once.|False|Many times — много раз. Once — один раз.
+Dereck likes his work now.|True|I enjoy it a lot — мне это очень нравится.
+The author was very good at using the design program.|False|I was not good at using the program — программа давалась ему плохо.`,['True','False'])
+group('d','Чтение · Детали','9 · Найди подтверждение в тексте.',`
+What was Dereck’s second job?|Cook in a restaurant|First — бариста. Next — повар.|Cook in a restaurant;Designer;Barista in a café;Delivery guy
+Why did Dereck lose his job as a barista?|He spilled hot coffee on a customer|Spilled — пролил.|He was too slow;He spilled hot coffee on a customer;He was late;He broke the coffee machine
+What did Dereck find hard about working in a library?|Nothing mentioned|Трудностей в библиотеке он не называет. В бланке этому соответствует Nothing.|Talking to people;Finding books;Nothing mentioned;Everything
+What mistake did he make as a delivery guy?|Wrong food and wrong house|Он перепутал и заказ, и адрес.|Wrong food and wrong house;He lost the food;He had no car;He was late
+What did he struggle with as a designer?|Using the design program|Он делал плакаты, но плохо владел программой.|Drawing on paper;Using the design program;Finding clients;Printing posters`)
+const story=`Hey there everyone, my name is Dereck, and I want to tell you about my job adventures. I have had many jobs, and I changed them often. Why? Because I failed many times. But that's okay! I learned a lot, and now I know what I want.
+
+My first job was as a barista in a small café. I loved making coffee and talking to people. But one day, I spilled hot coffee on a customer. She was very angry, and my boss fired me. I felt sad, but continued.
+
+Next, I worked as a cook in a restaurant. I thought it would be fun, but it was very hard. I had to cook a lot of food quickly, and I often made mistakes. One day, I failed a big order, and the customers were not happy. The manager told me I was too slow, so I lost that job too.
+
+After that, I tried to become a delivery guy. I liked driving around the city. But one time, I lost my way and took the wrong food to the wrong house! The people were really angry. I lost my way many times, so I had to leave that job.
+
+Then, I decided to become a designer. I worked on a computer and created posters. It was fun, but I was not good at using the program. I made many mistakes, and my boss was not happy with my work. After a few months, I had to leave.
+
+Now, I am working in a library. I help people find books, and I enjoy it a lot. I am learning every day, and I think I found the right job for me!`
+group('w','Перевод','13 · Введи один перевод. Для глагола можно добавить to.',`
+Отель|hotel~a hotel
+Adventure|приключение~приключения
+Amazing|потрясающий~удивительный~изумительный~невероятный~потрясающе~восхитительный
+Плавать|swim
+Идти, ходить|go~walk|Going — форма с -ing. В словаре ищи go или walk.
+Делать|do~make
+A job|работа~должность
+To enjoy|наслаждаться~получать удовольствие~любить~нравиться
+Дочь|daughter|В середине пишем gh.
+Природа|nature
+Crowded|многолюдный~переполненный~людный~многолюдно~переполненный людьми~многолюдная
+Body|тело
+Gym|спортзал~тренажерный зал~спортивный зал~зал
+To buy|покупать~купить
+Учить|learn~teach~study|Learn — учить самому, teach — обучать кого-то.
+Unfortunately|к сожалению~увы~к несчастью
+Приглашать|invite
+Газета|newspaper~a newspaper|News + paper. Magazine — журнал.
+Велосипед|bike~bicycle~a bike~a bicycle
+Trip|поездка~путешествие
+Carry|нести~носить~переносить~перевозить
+Свежий|fresh
+Skin|кожа
+Уставший|tired~exhausted|Boring — скучный.
+Meal|прием пищи~еда~трапеза~блюдо
+A tent|палатка~шатер
+Кинотеатр|cinema~movie theater~movie theatre~a cinema
+A builder|строитель
+Reliable|надежный~надежная~надежно~достоверный
+Турист|tourist~a tourist
+Childhood|детство|Детский сад — kindergarten.
+Снаружи, на улице|outside~outdoors
+To pray|молиться~помолиться
+Library|библиотека
+Luxury|роскошь~роскошный
+Glass|стекло~стакан~бокал
+Low price|низкая цена~невысокая цена
+Заказывать|order
+Особенный|special~unique
+To annoy|раздражать~досаждать~надоедать~бесить
+Сумасшедший|crazy~mad~insane
+Обещать|promise
+Проверять|check~verify~test
+Самолёт|plane~airplane~aeroplane~a plane~aircraft|Sky — небо.
+Билет|ticket~a ticket
+Прибывать|arrive|Arrived — прошедшее время.
+Neighbour|сосед~соседка
+Оружие|weapon~a weapon~arms~weapons
+Башня|tower~a tower
+Impression|впечатление`)
+group('g','Выбери форму','7 · Выбери подходящий вариант.',`
+He's our ___ teacher.|children's|Children уже множественное число. Для принадлежности добавь ’s.|children';children's
+We ___ dinner early.|usually have|Usually ставим перед смысловым глаголом.|usually have;have usually
+Those are ___.|amazing mountains|Прилагательное перед существительным.|amazing mountains;mountains amazing
+She doesn't enjoy ___ out late.|going|После enjoy глагол получает -ing.|go;going
+They didn't buy ___ gifts.|any|В обычном отрицании выбирай any.|some;any
+You must write ___. The test is important.|well|Как писать? Нужна форма наречия.|good;well
+We are going to go to Moscow ___ July.|in|С месяцами ставим in.|on;in
+Her mother's ___ is very cool.|lawyer|Mother’s уже определяет существительное. Артикль не нужен.|lawyer;a lawyer
+He has ___ cars.|a few|A few cars, но a few of the cars.|a few;a few of
+Is this their book? No, ___.|it's ours|Ours употребляется самостоятельно, our — перед существительным.|it's ours;it's our`)
+group('b','Слова из списка','6 · Заполни пропуск.',`
+They ___ from France. They're from Italy.|aren't|They are not → they aren't.
+Who is he? He's ___ doctor.|a|Перед профессией в единственном числе нужен артикль.
+___ your sister work in New York?|Does|Your sister = she → does + work.
+We sometimes play football ___ Fridays.|on|Дни недели → on.
+I ___ drive, but I can ride a bicycle.|can't|But показывает противопоставление.
+That shirt is ___. See! It has my initials.|mine|Mine заменяет my shirt.
+Are ___ any cookies left in the jar?|there|Are there…? — Есть ли…?
+She's younger ___ me.|than|При сравнении используем than.
+Would you like to watch a movie tonight? No, I ___.|wouldn't|В кратком ответе повторяется would.
+She hardly ___ drinks coffee in the morning.|ever|Hardly ever — почти никогда.`,"ever aren't wouldn't a than Does there on mine can't".split(' '))
+group('f','Первая буква','5 · Напиши слово целиком.',`
+I found a new j___ and my salary is really good.|job|Salary — зарплата.
+I need to b___ some food from the shop.|buy|Купить продукты.
+She loves to r___ on weekends. She usually reads a book or walks in the forest.|relax~rest|Отдыхать.
+My mom always makes a tasty c___ with chocolate cream.|cake|Торт.
+There is a big s___ in stores because today is Black Friday.|sale|Распродажа.
+Let's go o___ and enjoy the fresh air.|outside~out~outdoors|На улицу.
+Everest is the tallest m___.|mountain|Эверест — одна гора. Окончание -s не нужно.
+I gave her a great g___ for her birthday.|gift|Подарок.
+It's q___ in the library. That's why I came here to study.|quiet|Quiet — тихо, quite — довольно.
+Do you know how to ride a b___?|bike~bicycle|Велосипед.
+I always f___ bad when I drink milk.|feel|Feel bad — плохо себя чувствовать.
+It's c___. There are too many people.|crowded|Многолюдно.`)
+group('c','Слово по смыслу','4 · Выбери слово для пропуска.',`
+You need a ___ to find your home when you're lost.|map|Карта поможет найти дорогу.|map;car;friend
+I like to ___ movies on weekends.|watch|Watch movies — смотреть фильмы.|listen;call;watch
+The ___ was so beautiful that I took a picture.|landscape|Пейзаж — landscape.|landscape;store;mall
+I am going to the ___ to buy fruit and vegetables.|market|Рынок.|market;party;body
+We need to ___ for the exam if we want to pass it.|prepare|Prepare for — готовиться к.|decide;buy;prepare
+You can pay for your shopping ___ or by card.|in cash|В бланке было by cash. Естественная пара — in cash / by card.|in cash;by the way;by card
+I don't know where the museum is. I'm just a ___ here.|tourist|Приезжий не знает город.|tourist;cook;store
+Your car is ___. You should wash it.|dirty|Dirty — грязный.|crazy;dirty;crowded
+I always ___ watching films with my friends.|enjoy|Enjoy + watching.|feel;enjoy;have
+The ___ in the park was very quiet and peaceful.|nature|Речь о природе.|nature;market;light
+You can find many stores in a ___.|mall|Mall — торговый центр.|mall;cake;goal
+My brother is learning a new ___. He wants to be a cook.|skill|Skill — навык.|skill;mountain;body`)
+group('p','Действия на картинках','3 · Подбери фразу к значку.',`
+🛋️ 😌|To have a rest|Отдохнуть.
+🚶 🌳|To go for a walk|Пойти гулять.
+⏰ 🛏️ ☀️|To get up|Встать с постели.
+🚿|To have a shower|Принять душ.
+🪥 🦷|To brush teeth|Чистить зубы.
+📷|To take a picture|Сфотографировать.`,['To take a picture','To go for a walk','To have a shower','To get up','To have a rest','To brush teeth'])
+group('a','Аудирование','1–2 · Учебные диалоги по мотивам заданий. Озвучивает браузер.',`
+What is his ID?|549823||5408923;548923;549823;548932|Can I have your ID number? Yes. Five, four, nine, eight, two, three.
+What type of cooking does she enjoy?|Baking cakes||Baking cakes;Cooking pasta;Making salads;Grilling meat|Do you like making pasta? Not really. I love baking cakes for my family.
+What did she do yesterday evening?|Stayed home and watched TV||Went out for dinner;Stayed home and watched TV;Read a book;Went to a party|Did you go out last night? No, I stayed at home and watched TV.
+Where is Emma and what is she doing?|At the park, running||At the office, working;At the gym, exercising;At the park, running;At home, relaxing|Is Emma at the gym? No. She's running in the park right now.
+What are his plans for the winter holidays?|Visiting a friend||Going to France;Visiting a friend;Going to Japan;Staying home|Are you going to Japan again this winter? No, I'm going to visit my friend in Rome.
+Travel by…|train||train;plane|How are you getting to Edinburgh? We're taking the train from London.
+Price of the ticket?|150 euros||120 euros;150 euros|Is the ticket a hundred and twenty euros? It was last year. Now it's a hundred and fifty euros.
+Leave London at 6:45 a.m. on…|Sunday||Sunday;Saturday|Do we leave on Saturday? No, the train leaves on Sunday at six forty-five in the morning.
+Arrive in Edinburgh at…|15:15||15:00;15:15|When do we arrive in Edinburgh? At a quarter past three in the afternoon.
+When do they get back to London?|midnight||midnight;9 p.m.|When are you coming back? We leave Edinburgh on Tuesday at ten past three in the afternoon and get to London at midnight.`)
+const writing=[
+["What's your favourite day of the week? Why?","Назови день и объясни почему. После enjoy используй -ing.","My favourite day is Saturday because I have time to relax. I enjoy watching films, cooking dinner and going for long walks with my family."],
+["Describe a good friend of yours.","Расскажи об одном друге. Добавь пример, когда он помог.","My friend Alex is kind and reliable. He always listens to me and helps me with my English. We often play football together after work."],
+["Describe your best holiday.","Где, с кем и что делал? Проверь прошедшее время.","Last summer I went to Turkey with my family. We swam in the sea, tried local food and visited a beautiful old seaside town. I took lots of photos there."]
+]
+const oral=[
+["What is your name? Where do you live?","My name is Alex. I live in Moscow."],
+["What's your job?","I work as a designer. I make posters."],
+["Where were you born?","I was born in Kazan."],
+["What do you do in your free time?","I usually read or go for a walk."],
+["Where did you go for your last holiday?","I went to Turkey with my family."],
+["Have you ever visited a very hot or cold place? Where? When?","Yes, I have. I went to Dubai last July. It was very hot."],
+["What books do you like to read?","I like adventure stories because they are exciting."],
+["What is the last movie that you have watched? Can you tell me a bit about it?","The last film I watched was Home Alone. It is about a boy who stays home alone at Christmas."],
+["What are you going to do next weekend?","I am going to visit my friends. We are going to cook dinner together."]]
+let state,storage,run,page,unavailable=false
+const button=(action,label,cls='btn ghost')=>`<button type="button" class="${cls}" data-prep="${action}">${label}</button>`
+const count=t=>(t.match(/[a-z0-9]+(?:['’-][a-z0-9]+)*/gi)||[]).length
+const fields=()=>[...app.querySelectorAll('#drill input')]
+const clean=x=>norm(x.trim()).replace(/ё/g,'е').replace(/\s*[,/]\s*/g,' ')
+function saveLocal(){
+ try{localStorage.setItem(storage,JSON.stringify(state))}catch{unavailable=true;const el=document.getElementById('localMsg');if(el)el.textContent='Не удалось сохранить данные в браузере.'}
+}
+function load(){
+ const k=lkey()+':prep1'
+ if(k===storage)return
+ storage=k;run=null;page='list';unavailable=false
+ try{state=JSON.parse(localStorage.getItem(k))}catch{state=null}
+ state=state||{mark:{},text:['','',''],oral:{},last:null}
+}
+function menu(){
+ const wrong=Object.keys(bank).filter(k=>state.mark[k]===false)
+ const row=(id,t,sub,badge)=>button(id,`<span><b>${t}</b><small>${sub}</small></span><strong>${badge} ›</strong>`,'prepRow')
+ const rows=groups.map(g=>row(g.id,g.title,g.info,g.keys.filter(k=>state.mark[k]).length+'/'+g.keys.length))
+ rows.splice(2,0,row('write','Письмо','10 · Три ответа на английском',count(state.text.join(' '))+'/80'),row('oral','Устная часть','11 · По желанию, самопроверка',Object.values(state.oral).filter(Boolean).length+'/9'))
+ return `<section class="welcome"><div class="label">Пересдача · Порог 60%</div><h1>Подготовка<br>к экзамену</h1><p style="max-width:100%">Сначала 10 вопросов по ошибкам, затем новые примеры и письмо на 80 слов. В конце проверь себя без подсказок.</p>${button('focus','Быстрый старт →','prepStart')}</section>
+ <div class="stack">${wrong.length?button('fix','Повторить ошибки · '+wrong.length,'btn'):''}
+ <div class="chips">${button('x','Новые примеры','chip')}${button('write','Письмо · 80 слов','chip')}</div>
+ ${button('mock','Пробный тест · 25 вопросов','btn ghost')}
+ <div class="small muted">${state.last!==null?'Последний тест — '+state.last+'/25. ':''}15 из 25 — это 60%. Для запаса целься в 20. В этом тесте все вопросы равны, на экзамене вес заданий отличается.</div>
+ <div class="label">Темы · верно по последней попытке</div><div class="sheet" style="padding:0 15px">${rows.join('')}</div>
+ <small class="muted">Результаты и черновик этого раздела хранятся в этом браузере. Варианты заданий адаптированы для тренировки.</small></div>`
+}
+function write(){
+ return `<div class="stack"><h2>Письмо</h2><div class="guest-note" style="position:sticky;top:0;z-index:2" id="counter"></div>
+ ${writing.map(([q,h,a],i)=>`<div class="sheet stack"><label for="draft${i}"><b>${i+1}. ${q}</b></label><small>${h}</small><textarea lang="en" class="search" rows="5" data-draft="${i}" id="draft${i}">${esc(state.text[i])}</textarea><details><summary>Пример ответа · ${count(a)} слов</summary><p>${a}</p></details></div>`).join('')}
+ <div class="sheet">Проверь, что ответил на все три вопроса. В каждом предложении найди подлежащее и глагол. Проверь времена, написание слов и заглавную I. Счётчик проверяет только объём.</div></div>`
+}
+function counter(){
+ const n=count(state.text.join(' ')),all=state.text.every(t=>count(t))
+ document.getElementById('counter').textContent=n+' / 80 слов · '+(n<80?'добавь ещё '+(80-n):n>80?'сократи на '+(n-80):all?'нужный объём':'ответь на все вопросы')
+}
+function speaking(){
+ return `<div class="stack"><h2>Устная часть</h2>Ответь вслух о себе двумя фразами. Сравни с примером и отметь вопросы, на которые можешь ответить без подсказки.
+ ${oral.map(([q,a],i)=>`<div class="sheet stack"><b>${i+1}. ${q} ${sayBtn(q)}</b><details><summary>Пример</summary>${a} ${sayBtn(a)}</details><label><input type="checkbox" data-oral="${i}" ${state.oral[i]?'checked':''}> Могу ответить сам</label></div>`).join('')}</div>`
+}
+function start(id){
+ const from=(g,n)=>shuffle([...groups.find(x=>x.id===g).keys]).slice(0,n)
+ let keys=id==='fix'?Object.keys(bank).filter(k=>state.mark[k]===false):id==='focus'?['t-0','t-2','t-5','t-7','t-8','v-1','v-8','v-11','r-2','d-0']:
+ id==='mock'?shuffle([...from('t',4),...from('x',3),...from('v',5),...from('w',5),...from('b',2),...from('g',2),...from('f',1),...from('c',1),...from('r',1),...from('d',1)]):from(id,100)
+ run={keys,id,i:0,answers:[]};page='quiz'
+}
+const current=()=>bank[run.keys[run.i]]
+function feedback({item,ok,values}){
+ return `<div class="feedback ${ok?'ok':'bad'}"><b>${ok?'Верно':'Повтори'} · ${esc(item.a.map(a=>a[0]).join(' → '))}</b>${ok?'':'<div>Твой ответ — '+esc(values.join(' · ')||'Пропуск')+'</div>'}<div>${esc(item.h||item.audio)}</div></div>`
+}
+function quiz(){
+ const {keys,i,answers,id}=run
+ if(i===keys.length){
+ const errors=answers.filter(x=>!x.ok)
+ return `<div class="sheet stack"><div class="label">${id==='mock'?'Пробный тест':'Тренировка'} · верно</div><h2>${i-errors.length} из ${i} · ${Math.round(100*(i-errors.length)/i)}%</h2>
+ ${id==='mock'?'<div class="guest-note">'+(i-errors.length>=15?'В тесте набрано не менее 60%. '+(errors.length?'Повтори ошибки перед экзаменом.':'Переходи к письму.'):'До 60% в тесте не хватает '+(15-i+errors.length)+'. Повтори ошибки и пройди тест ещё раз.')+'</div>':''}
+ ${errors.length?button('retry','Ещё раз • '+errors.length,'btn'):'Все ответы верны!'}${button('list','К темам')}
+ ${errors.map(x=>'<div><b>'+esc(x.item.q)+'</b>'+feedback(x)+'</div>').join('')}</div>`
+ }
+ const item=current(),g=item.g,done=answers[i],mock=id==='mock'
+ const labels=g.id==='v'?['V2 · Past Simple','V3 · Past Participle']:item.a.length===2?['Первый пропуск','Второй пропуск']:['Ответ']
+ return `<div class="stack"><div class="label">${mock?'Тест · ':''}${g.title} · ${i+1} / ${keys.length}</div><progress style="width:100%" value="${i+!!done}" max="${keys.length}"></progress>
+ <div class="sheet stack"><small class="muted">${g.info}</small>
+ ${['r','d'].includes(g.id)?`<details><summary>Читать рассказ Дерека</summary><p lang="en" style="white-space:pre-line">${story}</p></details>`:''}
+ ${item.audio?button('listen','▶ Слушать диалог')+'<details><summary>Текст диалога</summary>'+item.audio+'</details>':''}
+ <h2 style="font-size:${g.id==='p'?3:1.28}rem">${esc(item.q)}</h2>
+ ${item.q==='be'?'<small>В V2 напиши обе формы через запятую.</small>':''}
+ ${done?feedback(done)+button('next',i+1===keys.length?'К результату':'Дальше →','btn'):
+ (item.opts?`<div class="chips">${item.opts.map((o,j)=>button('opt'+j,esc(o),'chip')).join('')}</div>`:
+ `<form id="drill" class="stack" autocomplete="off">${item.a.map((a,j)=>`<label class="field">${labels[j]}<input class="ans" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>`).join('')}<button class="btn">${mock?'Ответить':'Проверить'}</button></form>`)+button('skip','Не помню','linkbtn')}
+ </div></div>`
+}
+function answer(values){
+ const item=current()
+ if(!item||run.answers[run.i])return
+ const ok=item.a.every((a,j)=>{
+ let v=clean(values[j]||'')
+ if(item.g.id==='w'&&['Плавать','Идти, ходить','Делать','Учить','Приглашать','Заказывать','Обещать','Проверять','Прибывать'].includes(item.q))v=v.replace(/^to /,'')
+ return a.some(x=>clean(x)===v)
+ })
+ run.answers.push({item,ok,values})
+ if(run.id==='mock')next()
+ else{state.mark[item.key]=ok;saveLocal();render();app.querySelector('[data-prep=next]').focus({preventScroll:true})}
+}
+function next(){
+ run.i++
+ if(run.i===run.keys.length&&run.id==='mock'){
+ state.last=run.answers.filter(x=>x.ok).length
+ run.answers.forEach(x=>state.mark[x.item.key]=x.ok);saveLocal()
+ }
+ render();window.scrollTo(0,0)
+}
+function html(){
+ load()
+ return shell(`<div class="prep">${page==='list'?'':button('list','← К темам','linkbtn')}<div role="status" id="localMsg">${unavailable?'Не удалось сохранить данные в браузере.':''}</div>${page==='list'?menu():page==='write'?write():page==='oral'?speaking():quiz()}</div>`,'prep')
+}
+app.addEventListener('submit',e=>{if(e.target.id==='drill'){e.preventDefault();answer(fields().map(x=>x.value))}})
+app.addEventListener('input',e=>{
+ const t=e.target
+ if(t.dataset.draft!==undefined){state.text[t.dataset.draft]=t.value;counter();saveLocal()}
+ if(t.dataset.oral!==undefined){state.oral[t.dataset.oral]=t.checked;saveLocal()}
+})
+app.addEventListener('click',e=>{
+ const a=e.target.closest('[data-prep]')?.dataset.prep
+ if(!a)return
+ load();view='prep';sub=null;R=null
+ if(a==='listen'){speak(current().audio);return}
+ if(window.speechSynthesis)speechSynthesis.cancel()
+ if(a.startsWith('opt')){answer([current().opts[+a.slice(3)]]);return}
+ if(a==='skip'){answer([]);return}
+ if(a==='next'){next();return}
+ if(a==='retry'){run={keys:run.answers.filter(x=>!x.ok).map(x=>x.item.key),id:'retry',i:0,answers:[]}}
+ else if(['list','write','oral'].includes(a))page=a
+ else start(a)
+ render();window.scrollTo(0,0)
+})
+return {html,counter}
+})()
+
 /* ====== ЗАПУСК ====== */
-if(!configured){
+if(guest){
+  if(new URLSearchParams(location.search).has("prep"))view="prep";
+  try{const local=JSON.parse(localStorage.getItem(lkey()));if(local?.items)S=Object.assign(blank(),local)}catch(e){}
+  render();
+}else if(!configured){
   app.innerHTML=`<div class="sheet margin stack"><div class="brand">English за 5 минут</div><p>Сайт ещё не подключён к базе. Открой файл <b>index.html</b> и впиши в самом начале скрипта <b>SUPABASE_URL</b> и <b>SUPABASE_KEY</b> из своего проекта Supabase (Project Settings → API).</p></div>`;
 }else if(!window.supabase){
-  app.innerHTML=`<div class="sheet margin"><p>Не загрузилась библиотека Supabase. Проверь интернет и обнови страницу.</p></div>`;
+  app.innerHTML=`<div class="sheet margin"><p>Вход временно недоступен. Проверь интернет и обнови страницу.<p><a class="linkbtn" href="?guest=1">Заниматься без регистрации →</a></p></p></div>`;
 }else{
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   app.innerHTML=`<p class="muted">Загрузка…</p>`;
