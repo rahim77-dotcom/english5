@@ -167,6 +167,88 @@ body{margin:0}
 .prep progress{accent-color:var(--ink)}
 .prep .linkbtn{margin-bottom:8px}
 .prep textarea{resize:vertical}
+:root,:root:not([data-theme="light"]){color-scheme:light;--paper:#f6f6fb;--card:white;--line:#e4e3ef;--ink:#5939e0;--ink-soft:#eeeaff;--text:#1b1835;--muted:#65657d;--ok:#15664a;--ok-soft:#dcf7ed;--bad:#a12844;--bad-soft:#ffe9ed;--margin:#6642da;--f-display:"Golos Text",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 30% 0,#eeebff,transparent 600px),var(--paper)}
+.wrap{max-width:760px;padding-top:20px}
+.wrap:has(.dash){max-width:1050px}
+header.top{padding:0 0 18px}
+.brand{font-size:21px;letter-spacing:-.7px;color:var(--text);display:flex;align-items:center;gap:10px}
+.brand:before{content:"5";display:grid;place-items:center;line-height:1;width:39px;height:39px;background:#6039ed;color:#dcff69;border-radius:13px;font-weight:900;font-size:26px;transform:rotate(-7deg)}
+.profile{font-size:14px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.profile button{background:white;border:1px solid var(--line);border-radius:24px;padding:8px 15px;color:var(--ink);font-weight:600}
+nav.tabs{display:flex;gap:3px;border:0;border-radius:17px;padding:5px;margin-bottom:20px}
+nav.tabs button{flex:1;min-width:0;border-radius:13px;letter-spacing:-.2px;font-size:15px}
+nav.tabs button[aria-selected=true]{background:var(--text);color:white}
+.dash{display:grid;grid-template-columns:2.2fr 1fr;gap:16px}
+.launch,.meter,.track,.sheet{border-radius:24px}
+.launch{position:relative;overflow:hidden;padding:32px 36px;background:radial-gradient(ellipse at 85% 20%,#9077ff 0,transparent 58%),linear-gradient(125deg,#38229a,#6742ed 65%,#5130df);color:white;isolation:isolate}
+.launch:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff40 1px,transparent 1.3px) 0 0/16px 16px;mask-image:linear-gradient(90deg,transparent 30%,black);z-index:-1}
+.buddy{position:absolute;width:51%;height:100%;right:1%;top:0;z-index:-1;filter:drop-shadow(0 16px 13px #29126050)}
+.kicker,.meter small{font-size:11px;font-weight:700;letter-spacing:1.55px}
+.kicker i{display:inline-block;background:#dbff61;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.launch h1{font-size:clamp(42px,5vw,62px);line-height:.98;letter-spacing:-.055em;margin:19px 0 12px}
+.launch h1 span{color:#d7ff60}
+.launch p{font-size:15px;margin:0 0 22px}
+.lime{border:0;border-radius:16px;background:#daff68;color:#231749;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:38px;padding:11px 20px}
+.lime span{font-size:21px}
+.meter,.track{background:white;border:1px solid var(--line);box-shadow:0 5px 16px #21145706}
+.meter{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:24px;gap:12px}
+.meter small,.meter div span,.track small,.titleline small{color:var(--muted)}
+.meter h2{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:4px 0}
+.meter div span{font-size:14px}
+.meter button{width:100%}
+.donut{width:103px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;background:radial-gradient(white 56%,transparent 57%),conic-gradient(#6442ef var(--pct),#efecfc 0)}
+.titleline{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}
+.titleline h2,.prep h2{letter-spacing:-.035em}
+.pathgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.track{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;padding:20px;gap:17px 12px;border-radius:20px}
+.track b{font-size:17px;letter-spacing:-.5px}
+.track small{display:block;font-size:12px}
+.stamp{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#eae5ff;color:#6038df}
+.track:nth-child(2) .stamp{background:#ffeadc;color:#bc4c17}
+.track:nth-child(3) .stamp{background:#d6f6ec;color:#107455}
+.track:nth-child(4) .stamp{background:#dfeeff;color:#245eca}
+.track:nth-child(5) .stamp{background:#ffdfef;color:#b42863}
+.track:nth-child(6) .stamp{background:#eefaca;color:#567400}
+.track i{grid-column:1/-1;background:linear-gradient(to right,#7051ed var(--w),#efeff6 0);height:5px;border-radius:8px}
+.btn,.chip,.track,.lime,.prepRow{transition:transform .18s,box-shadow .18s,background-color .18s}
+.btn{border-radius:14px;min-height:48px}
+@media(hover:hover){.track:hover,.lime:hover,.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #32168220}.prep .chip:hover{background:#f1eeff;border-color:#967bf8}}
+@media(prefers-reduced-motion:no-preference){.buddy{animation:drift 5s ease-in-out infinite}@keyframes drift{50%{transform:translateY(-6px) rotate(3deg)}}.feedback{animation:show .23s ease-out}@keyframes show{from{opacity:0;transform:translateY(4px)}}}
+.sheet.margin:before{display:none}
+.prep .sheet{padding:clamp(18px,4vw,32px)}
+.prep .tests{padding-block:4px}
+.prep .chips{display:grid;gap:10px}
+.prep .chip{padding:14px 18px;font-size:16px;border-radius:14px;font-weight:500;display:flex;align-items:center;gap:14px}
+.prep .chip:before{content:"";width:16px;height:16px;flex-shrink:0;border:2px solid #ccc9e2;border-radius:50%}
+.prep details p[lang]{max-height:38vh;overflow:auto;line-height:1.7;background:var(--paper);padding:16px;border-radius:14px;margin:4px 0}
+.prep summary{font-weight:600}
+.prepRow:last-child{border:0}
+.prep progress{height:9px;appearance:none;border:0;border-radius:12px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e5e0fc}progress::-webkit-progress-value{background:var(--ink)}
+.prep input.ans{font-family:var(--f-body);background:white;min-height:53px}
+.prep .feedback{border-radius:16px;padding:18px;line-height:1.7}
+.prep .feedback b{font-size:1.15rem}
+@media(max-width:900px){.pathgrid{grid-template-columns:repeat(2,1fr)}.launch{padding:24px}.launch p{max-width:52%}}
+@media(max-width:700px){
+.wrap{padding-top:14px}.dash,.pathgrid{grid-template-columns:1fr;gap:10px}
+.brand{font-size:17px;gap:7px}.brand:before{width:31px;height:31px;font-size:20px;border-radius:10px}
+.profile{font-size:12px}.profile button{padding:8px 12px}.profile span{display:none}
+header.top{padding-bottom:12px}
+nav.tabs{margin-bottom:14px;gap:1px;flex-wrap:wrap}
+nav.tabs button{font-size:clamp(11px,3vw,14px);padding:6px 2px;flex:1 0 auto;min-height:39px}
+.launch{padding:22px;border-radius:22px}.buddy{width:52%;right:-2%;top:2%}
+.launch h1{font-size:clamp(36px,10vw,50px);margin:14px 0 10px}
+.launch p{font-size:13px;margin-bottom:15px;max-width:50%}
+.lime{padding:9px 15px;gap:19px;font-size:15px}
+.kicker,.meter small{font-size:10px;letter-spacing:1px}
+.meter{flex-direction:row;text-align:left;padding:14px;gap:10px;border-radius:18px}
+.meter h2{font-size:20px}.meter div span{display:none}.meter button{width:auto;margin-left:auto;max-width:42%;font-size:13px;padding:8px 12px}
+.donut{width:54px;font-size:14px;flex-shrink:0}
+.track{padding:14px 16px;gap:11px 13px;border-radius:18px}
+.titleline{margin:21px 0 12px}.titleline h2{font-size:21px}
+.track i{height:4px}.prep .sheet{border-radius:18px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
 </head>
@@ -1642,7 +1724,7 @@ const dayStr=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMont
 const blank=()=>({items:{},days:[],focus:0,sessions:0,time:{total:0,days:{}}});
 let S=blank();
 const configured=/^https:\/\//.test(SUPABASE_URL)&&SUPABASE_KEY.length>20;
-const guest=new URLSearchParams(location.search).has("guest");
+let guest=new URLSearchParams(location.search).has("guest");
 let sb=null,me=null;
 let cloud={status:"idle",timer:null,busy:false,dirty:false};
 const lkey=()=>KEY+":"+(me?me.id:"guest");
@@ -1716,7 +1798,7 @@ function renderAuth(){
     <h1>English<br>за 5 минут</h1>
     <div class="flash" aria-hidden="true">hello<small>привет</small></div>
     <p>Подготовься к пересдаче на заданиях из экзамена.</p>
-    <a href="?guest=1&prep=1">К пересдаче без входа →</a><br><a style="background:none;color:white;padding:10px 0 0;font-weight:500" href="?guest=1">Обычные тренировки</a>
+    <a href="?guest=1&prep=1">К экзамену без входа →</a><br>
   </section>
   <div class="sheet margin stack">
     <div class="chips"><button class="chip" data-auth="login" aria-pressed="${!reg}">Вход</button><button class="chip" data-auth="register" aria-pressed="${reg}">Регистрация</button></div>
@@ -1751,7 +1833,7 @@ async function afterLogin(user){
   me={id:user.id,name:(user.user_metadata&&user.user_metadata.name)||user.email.split("@")[0]};
   let local=null;try{local=JSON.parse(localStorage.getItem(lkey()))}catch(e){}
   S=local&&local.items?mergeState(blank(),local):blank();
-  view="home";sub=null;R=null;setStatus("loading");render();
+  guest=false;prep.reset();view="prep";sub=null;R=null;setStatus("loading");render();
   await loadContent();
   try{const a=await sb.from("admins").select("user_id").eq("user_id",me.id).maybeSingle();isAdmin=!!(a.data)}catch(e){isAdmin=false}
   try{
@@ -1763,7 +1845,7 @@ async function afterLogin(user){
     try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
     if(!remote||hadLocal){cloud.dirty=true;await pushCloud()}else setStatus("saved");
   }catch(e){console.warn(e);setStatus("error")}
-  if(view!=="session")render();
+  if(view!=="session"&&!(view==="prep"&&app.querySelector(".prep:not(:has(.dash))")))render();
 }
 
 /* ====== ТАБЛИЦА: кто сколько занимается ====== */
@@ -1963,8 +2045,8 @@ let view="home",sub=null,verbPart=0,verbQ="";
 const app=document.getElementById("app");
 function shell(inner,tab){
   const s=streak();
-  return `<header class="top"><div class="brand">English за 5 минут<small>${me?esc(me.name)+" · ":"Гость · "}<button class="linkbtn" id="logout" style="padding:0;font-size:inherit">${guest?"Войти":"Выйти"}</button></small></div>${s?`<span class="streak" title="Дней подряд">${s} дн. подряд</span>`:""}</header>
-  <nav class="tabs" role="tablist" style="grid-template-columns:repeat(${isAdmin?5:4},1fr)">${[["home","Главная"],["rules","Правила"],["words","Слова"],["verbs","Глаголы"]].concat(isAdmin?[["admin","Добавить"]]:[]).map(([v,l])=>`<button role="tab" data-tab="${v}" aria-selected="${tab===v}">${l}</button>`).join("")}</nav>${inner}`;
+  return `<header class="top"><div class="brand">English за 5 минут</div><div class="profile"><span>${s?s+" дн. подряд · ":""}${me?esc(me.name):"Гость"}</span><button id="logout">${guest?"Войти":"Выйти"}</button></div></header>
+  <nav class="tabs" role="tablist">${[["prep","Экзамен"],["home","Курс"] ,["rules","Правила"],["words","Слова"],["verbs","Глаголы"]].concat(isAdmin?[["admin","Добавить"]]:[]).map(([v,l])=>`<button role="tab" data-tab="${v}" aria-selected="${tab===v}">${l}</button>`).join("")}</nav>${inner}`;
 }
 function statTile(items,label){const n=items.length,l=items.filter(x=>learned(x.k)).length,w=items.filter(x=>!isNew(x.k)).length;
   return `<div class="tile"><div class="n">${l}<span class="muted small">/${n}</span></div><div class="l">${label} выучено</div><div class="bar"><i style="width:${Math.round(l/n*100)}%"></i></div><div class="l" style="margin-top:4px">в работе: ${w-l}</div></div>`}
@@ -2210,13 +2292,14 @@ async function deleteContent(id){
 app.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.auth){authMode=t.dataset.auth;authMsg="";renderAuth();return}
-  if(t.id==="logout"&&guest){location.assign(location.pathname);return}
+  if(t.id==="logout"&&guest){location.assign("?login=1");return}
   if(t.id==="logout"){if(cloud.dirty)pushCloud().finally(()=>sb.auth.signOut());else sb.auth.signOut();return}
   activity();
   if(t.dataset.say!==undefined){speak(t.dataset.say);return}
   if(t.dataset.akind){adminKind=t.dataset.akind;adminMsg="";render();return}
   if(t.dataset.del){const id=+t.dataset.del;document.getElementById("del"+id).innerHTML=`<button class="btn badb" data-delyes="${id}" style="padding:6px 10px">Точно удалить</button>`;return}
   if(t.dataset.delyes){deleteContent(+t.dataset.delyes);return}
+  if(t.dataset.tab==="prep"){prep.reset()}
   if(t.dataset.tab){adminMsg="";view=t.dataset.tab;sub=null;R=null;render();window.scrollTo(0,0);return}
   if(t.id==="go5"||t.id==="again"){startSession(build5());return}
   if(t.id==="goPath"){startPath();return}
@@ -2311,6 +2394,18 @@ Why did Dereck lose his job as a barista?|He spilled hot coffee on a customer|Sp
 What did Dereck find hard about working in a library?|Nothing mentioned|Трудностей в библиотеке он не называет. В бланке этому соответствует Nothing.|Talking to people;Finding books;Nothing mentioned;Everything
 What mistake did he make as a delivery guy?|Wrong food and wrong house|Он перепутал и заказ, и адрес.|Wrong food and wrong house;He lost the food;He had no car;He was late
 What did he struggle with as a designer?|Using the design program|Он делал плакаты, но плохо владел программой.|Drawing on paper;Using the design program;Finding clients;Printing posters`)
+group('newread','Новый текст · Mia','Найди в рассказе фразу, которая подтверждает ответ.',`
+What was Mia’s first job?|Shop assistant|First — сначала. В пекарне она продавала хлеб.|Baker;Shop assistant;Waitress
+Mia left because she disliked the customers.|False|Она любила общаться с покупателями. Причина ухода — раннее начало смены.|True;False
+Where did Mia work after the bakery?|At a hotel|Next — затем. Найди это слово перед названием второй работы.|At a hotel;At a school;In a library
+How many times did Mia give a guest the wrong key?|Once|Only once — всего один раз. Не путай с many times.|Never;Once;Many times
+Does Mia still work at the hotel?|No|Now — сейчас. Она работает в школе.|Yes;No
+Mia likes helping children.|True|I love helping them — ей нравится помогать детям.|True;False`)
+const mia=`My first job was in a bakery. I was a shop assistant. I sold bread, but I never baked it. I liked talking to customers. I left because I had to start work at five in the morning.
+
+Next, I worked at a hotel. I gave a guest the wrong key only once. I checked every key carefully after that.
+
+Now I work at a school. I teach children to read. I love helping them, and I want to stay here.`
 const story=`Hey there everyone, my name is Dereck, and I want to tell you about my job adventures. I have had many jobs, and I changed them often. Why? Because I failed many times. But that's okay! I learned a lot, and now I know what I want.
 
 My first job was as a barista in a small café. I loved making coffee and talking to people. But one day, I spilled hot coffee on a customer. She was very angry, and my boss fired me. I felt sad, but continued.
@@ -2469,23 +2564,77 @@ function load(){
  try{state=JSON.parse(localStorage.getItem(k))}catch{state=null}
  state=state||{mark:{},text:['','',''],oral:{},last:null}
 }
+const sets={
+ time:[0,2,3,4,5,6,7,8].map(i=>'t-'+i),
+ read:[...Array(5)].flatMap((_,i)=>['r-'+i,'d-'+i]),
+ forms:[0,1,2,3,6,8,9,11,12,13,14].map(i=>'v-'+i),
+ grammar:['b-5','b-6','b-9','g-0','g-1','g-8','c-4','c-7','f-3','f-6','f-8','f-10','f-11'],
+ words:[0,3,4,8,10,12,14,15,16,17,18,20,23,28,29,30,31,32,34,35,39,41,43,45,47,48,49].map(i=>'w-'+i)
+}
+const core=Object.values(sets).flat()
+const icons=[
+'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2',
+'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+'M3 7h17l-4-4M21 17H4l4 4',
+'M4 5h16M4 12h10M4 19h8M16 17l2 2 4-5',
+'M3 19 9 4l6 15M5 14h8M16 10h5v9h-5q-3-4 0-5h5',
+'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4']
+const tracks=[['time','Времена','Was, did и going to'],['read','Чтение','Рассказ Дерека'],['forms','Глаголы','Вторая и третья формы'],['grammar','Грамматика','Слова в контексте'],['words','Перевод','Слова и написание'],['write','Письмо','Три коротких ответа']]
 function menu(){
  const wrong=Object.keys(bank).filter(k=>state.mark[k]===false)
+ const score=arr=>arr.filter(k=>state.mark[k]).length
+ const n=score(core),pct=Math.round(n/core.length*100)
  const row=(id,t,sub,badge)=>button(id,`<span><b>${t}</b><small>${sub}</small></span><strong>${badge} ›</strong>`,'prepRow')
- const rows=groups.map(g=>row(g.id,g.title,g.info,g.keys.filter(k=>state.mark[k]).length+'/'+g.keys.length))
- rows.splice(2,0,row('write','Письмо','10 · Три ответа на английском',count(state.text.join(' '))+'/80'),row('oral','Устная часть','11 · По желанию, самопроверка',Object.values(state.oral).filter(Boolean).length+'/9'))
- return `<section class="welcome"><div class="label">Пересдача · Порог 60%</div><h1>Подготовка<br>к экзамену</h1><p style="max-width:100%">Сначала 10 вопросов по ошибкам, затем новые примеры и письмо на 80 слов. В конце проверь себя без подсказок.</p>${button('focus','Быстрый старт →','prepStart')}</section>
- <div class="stack">${wrong.length?button('fix','Повторить ошибки · '+wrong.length,'btn'):''}
- <div class="chips">${button('x','Новые примеры','chip')}${button('write','Письмо · 80 слов','chip')}</div>
- ${button('mock','Пробный тест · 25 вопросов','btn ghost')}
- <div class="small muted">${state.last!==null?'Последний тест — '+state.last+'/25. ':''}15 из 25 — это 60%. Для запаса целься в 20. В этом тесте все вопросы равны, на экзамене вес заданий отличается.</div>
- <div class="label">Темы · верно по последней попытке</div><div class="sheet" style="padding:0 15px">${rows.join('')}</div>
- <small class="muted">Результаты и черновик этого раздела хранятся в этом браузере. Варианты заданий адаптированы для тренировки.</small></div>`
+ const rows=groups.map(g=>row(g.id,g.title,g.info,score(g.keys)+'/'+g.keys.length))
+ rows.push(row('oral','Устная часть','Ответь вслух и сравни с примером',Object.values(state.oral).filter(Boolean).length+'/9'))
+ return `<div class="dash">
+ <section class="launch"><div class="kicker"><i></i> ELEMENTARY &nbsp; / &nbsp; 5 МИНУТ</div>
+ <h1>Разбор<br>ошибок<span>.</span></h1>
+ <p>10 вопросов на повторение</p>
+ ${button('focus','Начать <span>↗</span>','lime')}
+ <svg class="buddy" viewBox="0 0 360 300" aria-hidden="true">
+<defs>
+<radialGradient id="ball" cx=".32" cy=".2" r=".82"><stop stop-color="#f8ffac"/><stop offset=".46" stop-color="#daff4a"/><stop offset=".8" stop-color="#bdec21"/><stop offset="1" stop-color="#75ac17"/></radialGradient>
+<linearGradient id="phone" x2=".95" y2=".6"><stop stop-color="#161037"/><stop offset=".4" stop-color="#534581"/><stop offset=".66" stop-color="#2a2152"/><stop offset="1" stop-color="#0e0a27"/></linearGradient>
+<linearGradient id="pad" x2="0" y2="1"><stop stop-color="#ebdfff"/><stop offset=".24" stop-color="#bfadff"/><stop offset="1" stop-color="#7763da"/></linearGradient>
+<path id="spark" d="M0 -21 Q2 -2 17 0 Q2 2 0 21 Q-2 2 -17 0 Q-2 -2 0 -21" fill="currentColor"/>
+</defs>
+<ellipse cx="176" cy="152" rx="183" ry="78" fill="none" stroke="#fff" opacity=".32" transform="rotate(-28 176 152)"/>
+<use href="#spark" x="48" y="78" color="#e2ff65"/><use href="#spark" x="300" y="224" color="white"/><use href="#spark" transform="translate(321 194) scale(.5)" color="white"/>
+<circle cx="70" cy="243" r="6" fill="#ffb38b"/><circle cx="305" cy="60" r="7" fill="#eaff8b"/>
+<g transform="rotate(-13 180 150)">
+<path d="M66 158 C52 -14 302 -14 292 160" fill="none" stroke="url(#phone)" stroke-width="24"/>
+<path d="M73 105 C100 8 250 0 283 108" fill="none" stroke="#ad9df6" opacity=".7" stroke-width="4"/>
+<rect x="44" y="119" width="60" height="96" rx="28" fill="url(#phone)"/>
+<circle cx="175" cy="166" r="100" fill="url(#ball)"/>
+<ellipse cx="128" cy="97" rx="24" ry="9" fill="#fff" opacity=".5" transform="rotate(-23 128 97)"/>
+<g fill="#19132e"><ellipse cx="124" cy="148" rx="10" ry="21"/><ellipse cx="188" cy="148" rx="10" ry="21"/></g>
+<path d="M121 190 Q155 234 199 186" stroke="#19132e" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="245" y="112" width="62" height="108" rx="29" fill="url(#phone)"/>
+<rect x="268" y="116" width="49" height="98" rx="24" fill="url(#pad)"/>
+<rect x="281" y="124" width="39" height="82" rx="20" fill="#9d87f4"/>
+<path d="M293 161v8m7-16v24m7-20v16" stroke="#35275d" stroke-width="3.5" stroke-linecap="round"/>
+</g></svg>
+
+ </section>
+ <div class="meter"><div class="donut" style="--pct:${pct}%">${pct}%</div><div><small>МОЙ ПРОГРЕСС</small><h2>${n} из ${core.length}</h2><span>верных ответов</span></div>
+ ${button(wrong.length?'fix':'mock',wrong.length?'Повторить ошибки · '+wrong.length:'Пробный тест →','btn')}</div>
+ </div>
+ <div class="titleline"><h2>Моя программа</h2><small>6 тем</small></div>
+ <div class="pathgrid">${tracks.map(([id,t,sub],i)=>{
+ const a=id==='write'?count(state.text.join(' ')):score(sets[id]),b=id==='write'?80:sets[id].length
+ return button(id,`<span class="stamp"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[i]}"/></svg></span><span class="topic"><b>${t}</b><small>${sub}</small></span><small>${a}/${b}</small><i style="--w:${Math.min(a/b*100,100)}%"></i>`,'track')
+ }).join('')}</div>
+ <div class="titleline"><h2>Проверка знаний</h2></div>
+ <div class="sheet tests">${row('mock','Пробный тест',state.last===null?'25 вопросов без подсказок':'Последний результат • '+state.last+'/25','60%')}${row('x','Новые примеры','Времена в других предложениях','10')}${row('newread','Новый текст','История Мии','6')}</div>
+ <p class="muted small">Порог в тесте — 15 из 25. На экзамене у заданий разный вес. Письмо и устную часть оценивает преподаватель.</p>
+ <details class="sheet"><summary>Все задания и аудирование</summary>${rows.join('')}</details>
+ <p class="muted small">Ответы и черновик сохраняются в этом браузере отдельно для каждого профиля. Прогресс учитывает последний ответ на каждое задание из подборки. Письмо учитывается отдельно.</p>`
 }
 function write(){
  return `<div class="stack"><h2>Письмо</h2><div class="guest-note" style="position:sticky;top:0;z-index:2" id="counter"></div>
  ${writing.map(([q,h,a],i)=>`<div class="sheet stack"><label for="draft${i}"><b>${i+1}. ${q}</b></label><small>${h}</small><textarea lang="en" class="search" rows="5" data-draft="${i}" id="draft${i}">${esc(state.text[i])}</textarea><details><summary>Пример ответа · ${count(a)} слов</summary><p>${a}</p></details></div>`).join('')}
- <div class="sheet">Проверь, что ответил на все три вопроса. В каждом предложении найди подлежащее и глагол. Проверь времена, написание слов и заглавную I. Счётчик проверяет только объём.</div></div>`
+ <div class="sheet"> My favourite day is Monday. I enjoy watching films. My friend is kind. Для рассказа о лучшем отпуске используй went, saw, enjoyed. Best — лучший, last — последний. Проверь, что ответил на все три вопроса. В каждом предложении найди подлежащее и глагол. Проверь времена, написание слов и заглавную I. Счётчик проверяет только объём.</div></div>`
 }
 function counter(){
  const n=count(state.text.join(' ')),all=state.text.every(t=>count(t))
@@ -2495,9 +2644,19 @@ function speaking(){
  return `<div class="stack"><h2>Устная часть</h2>Ответь вслух о себе двумя фразами. Сравни с примером и отметь вопросы, на которые можешь ответить без подсказки.
  ${oral.map(([q,a],i)=>`<div class="sheet stack"><b>${i+1}. ${q} ${sayBtn(q)}</b><details><summary>Пример</summary>${a} ${sayBtn(a)}</details><label><input type="checkbox" data-oral="${i}" ${state.oral[i]?'checked':''}> Могу ответить сам</label></div>`).join('')}</div>`
 }
+function quickRound(){
+ const ordered=arr=>shuffle(arr).sort((a,b)=>rank(a)-rank(b))
+ const picks=Object.values(sets).map(arr=>ordered(arr)[0]).filter(k=>!state.mark[k])
+ return shuffle([...picks,...ordered(core.filter(k=>!picks.includes(k)))].slice(0,10))
+}
+function rank(k){
+ if(state.mark[k]===false)return 0
+ if(state.mark[k])return 4
+ return ['t','r','d','v'].includes(bank[k].g.id)?1:2
+}
 function start(id){
  const from=(g,n)=>shuffle([...groups.find(x=>x.id===g).keys]).slice(0,n)
- let keys=id==='fix'?Object.keys(bank).filter(k=>state.mark[k]===false):id==='focus'?['t-0','t-2','t-5','t-7','t-8','v-1','v-8','v-11','r-2','d-0']:
+ let keys=id==='fix'?Object.keys(bank).filter(k=>state.mark[k]===false):id==='focus'?quickRound():sets[id]?shuffle(sets[id]):
  id==='mock'?shuffle([...from('t',4),...from('x',3),...from('v',5),...from('w',5),...from('b',2),...from('g',2),...from('f',1),...from('c',1),...from('r',1),...from('d',1)]):from(id,100)
  run={keys,id,i:0,answers:[]};page='quiz'
 }
@@ -2518,7 +2677,7 @@ function quiz(){
  const labels=g.id==='v'?['V2 · Past Simple','V3 · Past Participle']:item.a.length===2?['Первый пропуск','Второй пропуск']:['Ответ']
  return `<div class="stack"><div class="label">${mock?'Тест · ':''}${g.title} · ${i+1} / ${keys.length}</div><progress style="width:100%" value="${i+!!done}" max="${keys.length}"></progress>
  <div class="sheet stack"><small class="muted">${g.info}</small>
- ${['r','d'].includes(g.id)?`<details><summary>Читать рассказ Дерека</summary><p lang="en" style="white-space:pre-line">${story}</p></details>`:''}
+ ${['r','d','newread'].includes(g.id)?`<details><summary>Читать текст · ${g.id==='newread'?'Mia':'Dereck'}</summary><p lang="en" style="white-space:pre-line">${g.id==='newread'?mia:story}</p></details>`:''}
  ${item.audio?button('listen','▶ Слушать диалог')+'<details><summary>Текст диалога</summary>'+item.audio+'</details>':''}
  <h2 style="font-size:${g.id==='p'?3:1.28}rem">${esc(item.q)}</h2>
  ${item.q==='be'?'<small>В V2 напиши обе формы через запятую.</small>':''}
@@ -2571,17 +2730,19 @@ app.addEventListener('click',e=>{
  else start(a)
  render();window.scrollTo(0,0)
 })
-return {html,counter}
+return {html,counter,reset(){page='list';run=null}}
 })()
 
 /* ====== ЗАПУСК ====== */
-if(guest){
-  if(new URLSearchParams(location.search).has("prep"))view="prep";
+function openGuest(){
+  guest=true;view="prep";
+
   try{const local=JSON.parse(localStorage.getItem(lkey()));if(local?.items)S=Object.assign(blank(),local)}catch(e){}
   render();
-}else if(!configured){
+}
+if(guest){openGuest()}else if(!configured){
   app.innerHTML=`<div class="sheet margin stack"><div class="brand">English за 5 минут</div><p>Сайт ещё не подключён к базе. Открой файл <b>index.html</b> и впиши в самом начале скрипта <b>SUPABASE_URL</b> и <b>SUPABASE_KEY</b> из своего проекта Supabase (Project Settings → API).</p></div>`;
-}else if(!window.supabase){
+}else if(!window.supabase&&!location.search.includes("login")){openGuest()}else if(!window.supabase){
   app.innerHTML=`<div class="sheet margin"><p>Вход временно недоступен. Проверь интернет и обнови страницу.<p><a class="linkbtn" href="?guest=1">Заниматься без регистрации →</a></p></p></div>`;
 }else{
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -2589,7 +2750,7 @@ if(guest){
   sb.auth.onAuthStateChange((event,session)=>{
     setTimeout(()=>{
       if(session&&session.user){if(!me||me.id!==session.user.id)afterLogin(session.user)}
-      else{me=null;S=blank();view="home";R=null;renderAuth()}
+      else if(!guest){const signedOut=!!me;me=null;isAdmin=false;S=blank();view="home";R=null;if(signedOut||location.search.includes("login"))renderAuth();else openGuest()}
     },0);
   });
 }
